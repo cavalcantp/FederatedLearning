@@ -1,0 +1,2522 @@
+{
+  "metadata": {
+    "python": "3.12.7",
+    "torch": "2.9.1",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "revision": "bbb1c97244c85b52a6b14851bb9e4860a65a5dc4",
+    "source_sha256": "437dbd3e9d81b33d169a5a2a2708aefbe6426d38a04963483adb335797dc5192",
+    "seeds": [
+      7
+    ],
+    "base_config": {
+      "experiment_id": "demo",
+      "algorithm": "fedavg",
+      "partition": "iid",
+      "seed": 7,
+      "samples_per_site": 300,
+      "rounds": 5,
+      "local_steps": 5,
+      "batch_size": 32,
+      "learning_rate": 0.1,
+      "mu": 0.1,
+      "min_clients": 2,
+      "timeout_seconds": 15
+    },
+    "communication_measure": "serialized JSON command/update bytes; simulator does not send network traffic"
+  },
+  "runs": [
+    {
+      "method": "local_only",
+      "partition": "iid",
+      "seed": 7,
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.7488038277511961,
+          "pr_auc": 0.8549882306923141,
+          "log_loss": 0.6709596465369301,
+          "brier": 0.2389277742444871
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.7979910714285714,
+          "pr_auc": 0.7947109231331234,
+          "log_loss": 0.6747531849917586,
+          "brier": 0.24084745805053503
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.8175750834260289,
+          "pr_auc": 0.8467007321605046,
+          "log_loss": 0.6795806913866521,
+          "brier": 0.24342297050550693
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7881233275352656,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.8321332953286474,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6750978409717803,
+        "log_loss_defined_sites": 3,
+        "brier": 0.24106606760017635,
+        "brier_defined_sites": 3
+      },
+      "optimizer_steps": 75,
+      "examples_processed": 2400,
+      "communication_rounds": 0,
+      "application_payload_bytes": 0,
+      "wall_seconds": 0.7282852079952136
+    },
+    {
+      "method": "centralized",
+      "partition": "iid",
+      "seed": 7,
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.7452153110047847,
+          "pr_auc": 0.853767102292044,
+          "log_loss": 0.6639853876281057,
+          "brier": 0.23546910569507679
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.8024553571428572,
+          "pr_auc": 0.8085478016262437,
+          "log_loss": 0.6750993237966341,
+          "brier": 0.24101190650106355
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.8053392658509455,
+          "pr_auc": 0.8424880858061055,
+          "log_loss": 0.6716229459670501,
+          "brier": 0.23928235447379234
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7843366446661957,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.834934329908131,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6702358857972633,
+        "log_loss_defined_sites": 3,
+        "brier": 0.23858778888997756,
+        "brier_defined_sites": 3
+      },
+      "optimizer_steps": 25,
+      "examples_processed": 800,
+      "communication_rounds": 0,
+      "application_payload_bytes": 0,
+      "wall_seconds": 0.008767916006036103
+    },
+    {
+      "method": "fedsgd",
+      "partition": "iid",
+      "seed": 7,
+      "config": {
+        "experiment_id": "demo",
+        "algorithm": "fedsgd",
+        "partition": "iid",
+        "seed": 7,
+        "samples_per_site": 300,
+        "rounds": 5,
+        "local_steps": 5,
+        "batch_size": 32,
+        "learning_rate": 0.1,
+        "mu": 0.1,
+        "min_clients": 2,
+        "timeout_seconds": 15
+      },
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.7099282296650717,
+          "pr_auc": 0.8295483702178146,
+          "log_loss": 0.6798258818680925,
+          "brier": 0.2433469042690744
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.7477678571428572,
+          "pr_auc": 0.7598707869451745,
+          "log_loss": 0.6786920140193212,
+          "brier": 0.24278058382841658
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.7530589543937709,
+          "pr_auc": 0.8087538272631939,
+          "log_loss": 0.6770038917322121,
+          "brier": 0.24193827292728193
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7369183470672332,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.7993909948087277,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6785072625398753,
+        "log_loss_defined_sites": 3,
+        "brier": 0.24268858700825766,
+        "brier_defined_sites": 3
+      },
+      "validation_history": [
+        {
+          "roc_auc": 0.6880787183355469,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7505985635536829,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6852282281194354,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24604598227167,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.693367677160039,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.755884392165484,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6843068357867365,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24558509466413372,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.698615955863762,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7622699267787915,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6826616489003485,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24476248022224953,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7049763989929606,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7668698638769058,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6821033743977782,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24448363692170585,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7090886614495563,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7703636331939796,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6805355763204121,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24370107203276906,
+          "brier_defined_sites": 3
+        }
+      ],
+      "optimizer_steps": 15,
+      "examples_processed": 480,
+      "communication_rounds": 5,
+      "application_payload_bytes": 80956,
+      "wall_seconds": 0.0776886249659583
+    },
+    {
+      "method": "fedavg",
+      "partition": "iid",
+      "seed": 7,
+      "config": {
+        "experiment_id": "demo",
+        "algorithm": "fedavg",
+        "partition": "iid",
+        "seed": 7,
+        "samples_per_site": 300,
+        "rounds": 5,
+        "local_steps": 5,
+        "batch_size": 32,
+        "learning_rate": 0.1,
+        "mu": 0.1,
+        "min_clients": 2,
+        "timeout_seconds": 15
+      },
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.7440191387559808,
+          "pr_auc": 0.85188008224856,
+          "log_loss": 0.6537180176976977,
+          "brier": 0.23042997256687217
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.8024553571428571,
+          "pr_auc": 0.806194264691048,
+          "log_loss": 0.6796186855570269,
+          "brier": 0.2433225653415037
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.8042269187986653,
+          "pr_auc": 0.8418030396492888,
+          "log_loss": 0.6743116641042123,
+          "brier": 0.240694891597884
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.783567138232501,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.833292462196299,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6692161224529789,
+        "log_loss_defined_sites": 3,
+        "brier": 0.23814914316875332,
+        "brier_defined_sites": 3
+      },
+      "validation_history": [
+        {
+          "roc_auc": 0.7090479813287871,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7688436359746541,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6813660477690652,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24411546009066032,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7345611266837321,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.79534088700782,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6768619644636616,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24187187544847913,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7506429059206218,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8084398996020234,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6730538441675042,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23999242343743307,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7637822781730828,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8196538690302112,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6704904207481955,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2387373581785318,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7723945963629563,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8246732433496988,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6682107677842931,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23764372449376162,
+          "brier_defined_sites": 3
+        }
+      ],
+      "optimizer_steps": 75,
+      "examples_processed": 2400,
+      "communication_rounds": 5,
+      "application_payload_bytes": 78672,
+      "wall_seconds": 0.08580920798704028
+    },
+    {
+      "method": "fedprox",
+      "partition": "iid",
+      "seed": 7,
+      "config": {
+        "experiment_id": "demo",
+        "algorithm": "fedprox",
+        "partition": "iid",
+        "seed": 7,
+        "samples_per_site": 300,
+        "rounds": 5,
+        "local_steps": 5,
+        "batch_size": 32,
+        "learning_rate": 0.1,
+        "mu": 0.1,
+        "min_clients": 2,
+        "timeout_seconds": 15
+      },
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.7452153110047847,
+          "pr_auc": 0.8534151699678583,
+          "log_loss": 0.6541650482443679,
+          "brier": 0.23064808043235618
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.8035714285714286,
+          "pr_auc": 0.807183275680059,
+          "log_loss": 0.6795700568263193,
+          "brier": 0.2432952218388847
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.8042269187986653,
+          "pr_auc": 0.8418030396492888,
+          "log_loss": 0.6743316479635587,
+          "brier": 0.24070100637024544
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7843378861249596,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.8341338284324019,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6693555843447486,
+        "log_loss_defined_sites": 3,
+        "brier": 0.23821476954716211,
+        "brier_defined_sites": 3
+      },
+      "validation_history": [
+        {
+          "roc_auc": 0.7086807107392943,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7683808576453245,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.681463126217743,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24416393925800425,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7341801743027796,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7951568133783683,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6770125575184361,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2419466608952093,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7502721235698617,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8080361425362748,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.673222799249171,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24007542569394238,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7637822781730828,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8196538690302112,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.670678177279111,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2388287884776077,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.770527185444501,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8234019554405929,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6684037074462403,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2377360275105219,
+          "brier_defined_sites": 3
+        }
+      ],
+      "optimizer_steps": 75,
+      "examples_processed": 2400,
+      "communication_rounds": 5,
+      "application_payload_bytes": 78666,
+      "wall_seconds": 0.09081237495411187
+    },
+    {
+      "method": "fedavg_one_step_equal_compute",
+      "partition": "iid",
+      "seed": 7,
+      "config": {
+        "experiment_id": "demo",
+        "algorithm": "fedavg",
+        "partition": "iid",
+        "seed": 7,
+        "samples_per_site": 300,
+        "rounds": 25,
+        "local_steps": 1,
+        "batch_size": 32,
+        "learning_rate": 0.1,
+        "mu": 0.1,
+        "min_clients": 2,
+        "timeout_seconds": 15
+      },
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.7452153110047847,
+          "pr_auc": 0.8519336650237495,
+          "log_loss": 0.6536973853907867,
+          "brier": 0.2304189695096728
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.8035714285714286,
+          "pr_auc": 0.8073538194220313,
+          "log_loss": 0.6793013801435077,
+          "brier": 0.24316429247592225
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.8064516129032258,
+          "pr_auc": 0.8429289666372847,
+          "log_loss": 0.6740321084076677,
+          "brier": 0.24055497455708727
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7850794508264798,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.8340721503610218,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6690102913139874,
+        "log_loss_defined_sites": 3,
+        "brier": 0.2380460788475608,
+        "brier_defined_sites": 3
+      },
+      "validation_history": [
+        {
+          "roc_auc": 0.6880787183355469,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7505985635536829,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.685228226728027,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2460459815732221,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.693367677160039,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.755884392165484,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6843068307520417,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24558509214851001,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.698615955863762,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7622699267787915,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6826616489567572,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2447624802512108,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7049763989929606,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7668698638769058,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6821033742362621,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24448363684375876,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7090886614495563,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7703636331939796,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6805355679896624,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24370106787585588,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.71431641746609,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7752460701237168,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6793772180214607,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24312384900758274,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7203062608713332,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7815428599962352,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6785990435755925,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24273639193604457,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7270644846806014,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7877281435290078,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6777984721231535,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24233841327360842,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7311835880329268,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7913846554910097,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6765200174818434,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24170495164937877,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7356633037058201,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7952062501130513,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6761688236329647,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2415299525054019,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7367789798925628,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7961140388401424,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6758171320501195,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24135504203239075,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7408945714836209,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.799950891421202,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6749540954786254,
+          "log_loss_defined_sites": 3,
+          "brier": 0.240928491776195,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7438876459922067,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.801725922580336,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6743526880262162,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2406314452136434,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7468844148888643,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8049895787279707,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.67373135951734,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2403248220232724,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7502654653009367,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8070535947116516,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6729220039452545,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23992765086693937,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7532790624967118,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8090572977530268,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.672020976513557,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23948906874887166,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7551566434453593,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8103609563574646,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6717105876963401,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23933488356450516,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7577926173946444,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.814173765403091,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.671212430586845,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23909216392833668,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7608027028291519,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8165699799178153,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6703220822026205,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23866851335507308,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7622856496053876,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8179836311727028,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6700837183980349,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2385480199701777,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7649012834942881,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8204051176539894,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6698111986895287,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23841226420944003,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.766789034473128,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8213679934551766,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6694707554250753,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23824583778837252,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7697822916085183,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8229934693467262,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6688763499231785,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2379646179137741,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7712924193408682,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8237453708978605,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6684995037672646,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23778171486876187,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7720408249381183,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8246842103904152,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6680582219587908,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23756721059086985,
+          "brier_defined_sites": 3
+        }
+      ],
+      "optimizer_steps": 75,
+      "examples_processed": 2400,
+      "communication_rounds": 25,
+      "application_payload_bytes": 393429,
+      "wall_seconds": 0.3761352919973433
+    },
+    {
+      "method": "fedavg_two_sites",
+      "partition": "iid",
+      "seed": 7,
+      "config": {
+        "experiment_id": "demo",
+        "algorithm": "fedavg",
+        "partition": "iid",
+        "seed": 7,
+        "samples_per_site": 300,
+        "rounds": 5,
+        "local_steps": 5,
+        "batch_size": 32,
+        "learning_rate": 0.1,
+        "mu": 0.1,
+        "min_clients": 2,
+        "timeout_seconds": 15
+      },
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.7452153110047847,
+          "pr_auc": 0.8523130664484494,
+          "log_loss": 0.6594934727110715,
+          "brier": 0.23325426937296434
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.8046875,
+          "pr_auc": 0.8084469513604974,
+          "log_loss": 0.6766833510182193,
+          "brier": 0.24182061674846209
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.7986651835372637,
+          "pr_auc": 0.8383539757620287,
+          "log_loss": 0.6725508692154062,
+          "brier": 0.23976918856200563
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7828559981806827,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.8330379978569918,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6695758976482323,
+        "log_loss_defined_sites": 3,
+        "brier": 0.2382813582278107,
+        "brier_defined_sites": 3
+      },
+      "validation_history": [
+        {
+          "roc_auc": 0.7068303107467612,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7684690353403179,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6815038266463026,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24418422846872656,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7345509566535399,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.796260293721336,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6767975265209188,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24184081352177042,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7450236622393341,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8040203004019162,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6745106591297346,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24070646501772544,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7574318224472717,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8132639046648446,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6716940189037125,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23931928366943525,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7660371171146106,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.8214980492144246,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.669628705791801,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23830480560352885,
+          "brier_defined_sites": 3
+        }
+      ],
+      "optimizer_steps": 50,
+      "examples_processed": 1600,
+      "communication_rounds": 5,
+      "application_payload_bytes": 52508,
+      "wall_seconds": 0.06666320795193315
+    },
+    {
+      "method": "local_only",
+      "partition": "label_skew",
+      "seed": 7,
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.4972170686456401,
+          "pr_auc": 0.18036155303609785,
+          "log_loss": 0.5029902482035785,
+          "brier": 0.15967227840996495
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.7811111111111111,
+          "pr_auc": 0.7933365475418717,
+          "log_loss": 0.6731322929169171,
+          "brier": 0.24012890857538693
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.8248772504091653,
+          "pr_auc": 0.950808917199666,
+          "log_loss": 0.5065113413884583,
+          "brier": 0.16336650461013277
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.701068476721972,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.6415023392592119,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.560877960836318,
+        "log_loss_defined_sites": 3,
+        "brier": 0.18772256386516153,
+        "brier_defined_sites": 3
+      },
+      "optimizer_steps": 75,
+      "examples_processed": 2400,
+      "communication_rounds": 0,
+      "application_payload_bytes": 0,
+      "wall_seconds": 0.016322791925631464
+    },
+    {
+      "method": "centralized",
+      "partition": "label_skew",
+      "seed": 7,
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.7532467532467533,
+          "pr_auc": 0.35229814745364985,
+          "log_loss": 0.7180617933045039,
+          "brier": 0.26243570527387355
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.7844444444444444,
+          "pr_auc": 0.78833397876959,
+          "log_loss": 0.6709534931917839,
+          "brier": 0.23898569085068075
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.7888707037643207,
+          "pr_auc": 0.9379443518098299,
+          "log_loss": 0.6332057810453778,
+          "brier": 0.2201813797075052
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7755206338185062,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.6928588260110233,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6740736891805552,
+        "log_loss_defined_sites": 3,
+        "brier": 0.24053425861068647,
+        "brier_defined_sites": 3
+      },
+      "optimizer_steps": 25,
+      "examples_processed": 800,
+      "communication_rounds": 0,
+      "application_payload_bytes": 0,
+      "wall_seconds": 0.009338292060419917
+    },
+    {
+      "method": "fedsgd",
+      "partition": "label_skew",
+      "seed": 7,
+      "config": {
+        "experiment_id": "demo",
+        "algorithm": "fedsgd",
+        "partition": "label_skew",
+        "seed": 7,
+        "samples_per_site": 300,
+        "rounds": 5,
+        "local_steps": 5,
+        "batch_size": 32,
+        "learning_rate": 0.1,
+        "mu": 0.1,
+        "min_clients": 2,
+        "timeout_seconds": 15
+      },
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.6382189239332097,
+          "pr_auc": 0.2700428843506479,
+          "log_loss": 0.6741905443625665,
+          "brier": 0.24053428542131428
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.7711111111111112,
+          "pr_auc": 0.7652764652844108,
+          "log_loss": 0.676189244255675,
+          "brier": 0.24153367801839246
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.7234042553191489,
+          "pr_auc": 0.9059879442165661,
+          "log_loss": 0.6839972778352811,
+          "brier": 0.24542852125319553
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7109114301211567,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.647102431283875,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.678125688817841,
+        "log_loss_defined_sites": 3,
+        "brier": 0.24249882823096738,
+        "brier_defined_sites": 3
+      },
+      "validation_history": [
+        {
+          "roc_auc": 0.6736443029253486,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6742104527373013,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6825891279976934,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24472828421982906,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.67639845073832,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.678642454559009,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.681949787139859,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24440850314512788,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.6819643595329868,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6821706244106389,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6820941392823422,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24448107581294598,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.686399046608197,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.685073888616992,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6813786000334815,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24412319040286223,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.6923420293093496,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6873386815484611,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.680915466571606,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24389172219175045,
+          "brier_defined_sites": 3
+        }
+      ],
+      "optimizer_steps": 15,
+      "examples_processed": 480,
+      "communication_rounds": 5,
+      "application_payload_bytes": 80801,
+      "wall_seconds": 0.0754963340004906
+    },
+    {
+      "method": "fedavg",
+      "partition": "label_skew",
+      "seed": 7,
+      "config": {
+        "experiment_id": "demo",
+        "algorithm": "fedavg",
+        "partition": "label_skew",
+        "seed": 7,
+        "samples_per_site": 300,
+        "rounds": 5,
+        "local_steps": 5,
+        "batch_size": 32,
+        "learning_rate": 0.1,
+        "mu": 0.1,
+        "min_clients": 2,
+        "timeout_seconds": 15
+      },
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.7458256029684601,
+          "pr_auc": 0.34540912738281165,
+          "log_loss": 0.698872270164131,
+          "brier": 0.25286101593881133
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.7822222222222222,
+          "pr_auc": 0.7911342641847903,
+          "log_loss": 0.6704448874927026,
+          "brier": 0.23869378769873315
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.7937806873977088,
+          "pr_auc": 0.939803041298068,
+          "log_loss": 0.6487236754565929,
+          "brier": 0.22785643041533746
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7739428375294638,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.69211547762189,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6726802777044755,
+        "log_loss_defined_sites": 3,
+        "brier": 0.23980374468429397,
+        "brier_defined_sites": 3
+      },
+      "validation_history": [
+        {
+          "roc_auc": 0.6928940655084447,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6880076973299389,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6795049519107379,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24318693091858568,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.70989903729773,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7024037488201286,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6766482056622648,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24176356711486224,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.722671433625682,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7112522467119575,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6749069515560094,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2408972216738551,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7407451725229502,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7231016163831886,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.672263663460039,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23958977369120826,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7479943392361693,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7283069632103295,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6708832387461348,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23890307805081903,
+          "brier_defined_sites": 3
+        }
+      ],
+      "optimizer_steps": 75,
+      "examples_processed": 2400,
+      "communication_rounds": 5,
+      "application_payload_bytes": 78633,
+      "wall_seconds": 0.0844888329738751
+    },
+    {
+      "method": "fedprox",
+      "partition": "label_skew",
+      "seed": 7,
+      "config": {
+        "experiment_id": "demo",
+        "algorithm": "fedprox",
+        "partition": "label_skew",
+        "seed": 7,
+        "samples_per_site": 300,
+        "rounds": 5,
+        "local_steps": 5,
+        "batch_size": 32,
+        "learning_rate": 0.1,
+        "mu": 0.1,
+        "min_clients": 2,
+        "timeout_seconds": 15
+      },
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.7458256029684601,
+          "pr_auc": 0.34540912738281165,
+          "log_loss": 0.6985387363753278,
+          "brier": 0.25269443802471997
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.7811111111111111,
+          "pr_auc": 0.7904398197403458,
+          "log_loss": 0.6705631496186998,
+          "brier": 0.23875174426569046
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.7937806873977088,
+          "pr_auc": 0.939803041298068,
+          "log_loss": 0.649305730608139,
+          "brier": 0.228145248335558
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7735724671590933,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.6918839961404085,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6728025388673888,
+        "log_loss_defined_sites": 3,
+        "brier": 0.23986381020865613,
+        "brier_defined_sites": 3
+      },
+      "validation_history": [
+        {
+          "roc_auc": 0.6914881850175968,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6876842776950737,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6796043163970396,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24323651644997593,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7091448894847586,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.702001654858197,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6767723954392385,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24182530083813358,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.722671433625682,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7112522467119575,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6750367269538858,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24096166134274755,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.739716365938588,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.72295166886482,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6724307364184484,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2396722372379332,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7479943392361693,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7283069632103295,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6710687549577726,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23899476499471858,
+          "brier_defined_sites": 3
+        }
+      ],
+      "optimizer_steps": 75,
+      "examples_processed": 2400,
+      "communication_rounds": 5,
+      "application_payload_bytes": 78686,
+      "wall_seconds": 0.09234570909757167
+    },
+    {
+      "method": "fedavg_one_step_equal_compute",
+      "partition": "label_skew",
+      "seed": 7,
+      "config": {
+        "experiment_id": "demo",
+        "algorithm": "fedavg",
+        "partition": "label_skew",
+        "seed": 7,
+        "samples_per_site": 300,
+        "rounds": 25,
+        "local_steps": 1,
+        "batch_size": 32,
+        "learning_rate": 0.1,
+        "mu": 0.1,
+        "min_clients": 2,
+        "timeout_seconds": 15
+      },
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.7458256029684601,
+          "pr_auc": 0.3411439633141283,
+          "log_loss": 0.6992870120398212,
+          "brier": 0.2530682070312434
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.78,
+          "pr_auc": 0.7875404941404551,
+          "log_loss": 0.6709256056324938,
+          "brier": 0.23893223210228395
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.79050736497545,
+          "pr_auc": 0.9381785100787027,
+          "log_loss": 0.6491160675123223,
+          "brier": 0.22805066909089627
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7721109893146368,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.6889543225110953,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6731095617282125,
+        "log_loss_defined_sites": 3,
+        "brier": 0.24001703607480787,
+        "brier_defined_sites": 3
+      },
+      "validation_history": [
+        {
+          "roc_auc": 0.6736443029253486,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6742104527373013,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6825891286022161,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24472828452016926,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.67639845073832,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.678642454559009,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6819497901563288,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24440850465315914,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.6819643595329868,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6821706244106389,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6820941364107297,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24448107438134672,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.686399046608197,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.685073888616992,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6813785982681922,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24412318952592238,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.6923420293093496,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6873386815484611,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6809154648050256,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24389172131339634,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.6949089994972347,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6903126187380827,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6804725007419465,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24367041954611812,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7002727966780254,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6948962456721318,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6798400037108232,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24335438497038445,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7023602778243302,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6969444770518952,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6795500281455987,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2432095664596711,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7041432322216635,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6983160970445162,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6785873929382645,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24272884279024035,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.708028601754092,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7024836166907132,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6780420164534678,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24245672141223693,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.709159823473549,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.703579549335457,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6773275992295105,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24210067785023515,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7117118596726439,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7052203053958052,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6770597070755598,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24196709611743739,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7159593691227677,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7087630559594263,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.676361433867804,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2416195647434852,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7213381002923486,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7122476053807058,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.675454036360858,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24116897297304404,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7254981285961678,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7143793092363718,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6745545415195872,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24072372824772015,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7278602685138633,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7153985623658606,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.67389055486617,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24039525867734002,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7275706757536823,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7148066766754143,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6732791346402484,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2400935824155849,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7310491034020447,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7169577714398324,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6726517610716218,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23978559441383937,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7352816788633781,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7191729531962198,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6723632468501101,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23964279536909472,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7391371804182262,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7216707420707489,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6720377143669589,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23948179555924343,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7409201348155596,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7221330261965502,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6716645570704026,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23929698387699908,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7420662905238068,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7242660224742803,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6716241765975156,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23927374444468938,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7451676442656835,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7257388506104362,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6715648642052411,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23924232843819704,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7497623596447126,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.727026303523048,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.671144317275675,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2390349090444057,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7501394335511983,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7273708626902814,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6710758991295461,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23899864574942598,
+          "brier_defined_sites": 3
+        }
+      ],
+      "optimizer_steps": 75,
+      "examples_processed": 2400,
+      "communication_rounds": 25,
+      "application_payload_bytes": 393278,
+      "wall_seconds": 0.3568054169882089
+    },
+    {
+      "method": "fedavg_two_sites",
+      "partition": "label_skew",
+      "seed": 7,
+      "config": {
+        "experiment_id": "demo",
+        "algorithm": "fedavg",
+        "partition": "label_skew",
+        "seed": 7,
+        "samples_per_site": 300,
+        "rounds": 5,
+        "local_steps": 5,
+        "batch_size": 32,
+        "learning_rate": 0.1,
+        "mu": 0.1,
+        "min_clients": 2,
+        "timeout_seconds": 15
+      },
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.647495361781076,
+          "pr_auc": 0.26907839587265425,
+          "log_loss": 0.5876150782454043,
+          "brier": 0.19789287366558353
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.7722222222222223,
+          "pr_auc": 0.768827091993276,
+          "log_loss": 0.6900963427902381,
+          "brier": 0.24860825255018312
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.7479541734860884,
+          "pr_auc": 0.9164186069072592,
+          "log_loss": 0.7862263897853712,
+          "brier": 0.296139033098207
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7225572524964622,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.6514413649243965,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6879792702736712,
+        "log_loss_defined_sites": 3,
+        "brier": 0.24754671977132456,
+        "brier_defined_sites": 3
+      },
+      "validation_history": [
+        {
+          "roc_auc": 0.6755568217790439,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6791584100960367,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6885707481212747,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24773087003554606,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.6853702400238348,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6871022503392035,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6919459858748639,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24942849895204633,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.6908513863285105,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.691756576770512,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6997656947484344,
+          "log_loss_defined_sites": 3,
+          "brier": 0.25334160284406776,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.6958103644116717,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.700044061246785,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.703769097426974,
+          "log_loss_defined_sites": 3,
+          "brier": 0.25533878540263416,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7039432433942238,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7052868446438009,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.708095552340157,
+          "log_loss_defined_sites": 3,
+          "brier": 0.25748782840516743,
+          "brier_defined_sites": 3
+        }
+      ],
+      "optimizer_steps": 50,
+      "examples_processed": 1600,
+      "communication_rounds": 5,
+      "application_payload_bytes": 52412,
+      "wall_seconds": 0.06473750004079193
+    },
+    {
+      "method": "local_only",
+      "partition": "feature_skew",
+      "seed": 7,
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.6520146520146519,
+          "pr_auc": 0.48459133426594986,
+          "log_loss": 0.6379315499757767,
+          "brier": 0.22325146552711644
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.7979910714285714,
+          "pr_auc": 0.7947109231331234,
+          "log_loss": 0.6747531849917586,
+          "brier": 0.24084745805053503
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.829001367989056,
+          "pr_auc": 0.9245870540089081,
+          "log_loss": 0.5720961547894768,
+          "brier": 0.1925599730407115
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7596690304774265,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.7346297704693271,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6282602965856707,
+        "log_loss_defined_sites": 3,
+        "brier": 0.21888629887278765,
+        "brier_defined_sites": 3
+      },
+      "optimizer_steps": 75,
+      "examples_processed": 2400,
+      "communication_rounds": 0,
+      "application_payload_bytes": 0,
+      "wall_seconds": 0.015890249982476234
+    },
+    {
+      "method": "centralized",
+      "partition": "feature_skew",
+      "seed": 7,
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.6776556776556777,
+          "pr_auc": 0.5222045291546148,
+          "log_loss": 0.6688953173161535,
+          "brier": 0.23792464507614267
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.8102678571428572,
+          "pr_auc": 0.7968791340845008,
+          "log_loss": 0.6702875116730361,
+          "brier": 0.23859958492432598
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.7961696306429549,
+          "pr_auc": 0.9052245440008557,
+          "log_loss": 0.6481861079222203,
+          "brier": 0.2276195373753333
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7613643884804966,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.7414360690799905,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6624563123038033,
+        "log_loss_defined_sites": 3,
+        "brier": 0.23471458912526733,
+        "brier_defined_sites": 3
+      },
+      "optimizer_steps": 25,
+      "examples_processed": 800,
+      "communication_rounds": 0,
+      "application_payload_bytes": 0,
+      "wall_seconds": 0.008556250017136335
+    },
+    {
+      "method": "fedsgd",
+      "partition": "feature_skew",
+      "seed": 7,
+      "config": {
+        "experiment_id": "demo",
+        "algorithm": "fedsgd",
+        "partition": "feature_skew",
+        "seed": 7,
+        "samples_per_site": 300,
+        "rounds": 5,
+        "local_steps": 5,
+        "batch_size": 32,
+        "learning_rate": 0.1,
+        "mu": 0.1,
+        "min_clients": 2,
+        "timeout_seconds": 15
+      },
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.6666666666666666,
+          "pr_auc": 0.5095080126571336,
+          "log_loss": 0.6753390782100384,
+          "brier": 0.24111576739335294
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.7488839285714286,
+          "pr_auc": 0.7711925854025046,
+          "log_loss": 0.6776607258795647,
+          "brier": 0.24226591542160283
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.7236662106703147,
+          "pr_auc": 0.8763782522204825,
+          "log_loss": 0.679719445077674,
+          "brier": 0.24329523109413836
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7130722686361367,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.7190262834267069,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.677573083055759,
+        "log_loss_defined_sites": 3,
+        "brier": 0.242225637969698,
+        "brier_defined_sites": 3
+      },
+      "validation_history": [
+        {
+          "roc_auc": 0.6728655161616999,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6788824410173865,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6813982199448955,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24413376250354082,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.6796044087499676,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6847142008678532,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6801071082787847,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24348825640387153,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.6895235925968786,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6807072837423145,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6786575804150781,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24276310696856265,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.6944703388472385,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6822738343900804,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6770325632986679,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24195046189862326,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7038696603032976,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6857399966181746,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6757011640607372,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2412854168507446,
+          "brier_defined_sites": 3
+        }
+      ],
+      "optimizer_steps": 15,
+      "examples_processed": 480,
+      "communication_rounds": 5,
+      "application_payload_bytes": 80715,
+      "wall_seconds": 0.0742120830109343
+    },
+    {
+      "method": "fedavg",
+      "partition": "feature_skew",
+      "seed": 7,
+      "config": {
+        "experiment_id": "demo",
+        "algorithm": "fedavg",
+        "partition": "feature_skew",
+        "seed": 7,
+        "samples_per_site": 300,
+        "rounds": 5,
+        "local_steps": 5,
+        "batch_size": 32,
+        "learning_rate": 0.1,
+        "mu": 0.1,
+        "min_clients": 2,
+        "timeout_seconds": 15
+      },
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.6825396825396826,
+          "pr_auc": 0.5265850699474268,
+          "log_loss": 0.677083253014303,
+          "brier": 0.24199930595442154
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.8091517857142857,
+          "pr_auc": 0.7941169408064975,
+          "log_loss": 0.6721051739451571,
+          "brier": 0.23952846714469853
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.7948016415868673,
+          "pr_auc": 0.9063062015560737,
+          "log_loss": 0.6371195153645275,
+          "brier": 0.2221716383859156
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7621643699469453,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.7423360707699992,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6621026474413292,
+        "log_loss_defined_sites": 3,
+        "brier": 0.2345664704950119,
+        "brier_defined_sites": 3
+      },
+      "validation_history": [
+        {
+          "roc_auc": 0.6978630335604331,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6946092040083766,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6764976428638204,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2416841625030918,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7254022948045238,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7030664980544374,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6704066627699831,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23864359193634374,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7406784492228599,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7213830453515322,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6646315407624834,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23577024400506144,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.752332861079906,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7374801877728737,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6592182925201624,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2330919174923591,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.762636577901691,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7542098661256401,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6540308938200606,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23053186868841358,
+          "brier_defined_sites": 3
+        }
+      ],
+      "optimizer_steps": 75,
+      "examples_processed": 2400,
+      "communication_rounds": 5,
+      "application_payload_bytes": 78728,
+      "wall_seconds": 0.08445216703694314
+    },
+    {
+      "method": "fedprox",
+      "partition": "feature_skew",
+      "seed": 7,
+      "config": {
+        "experiment_id": "demo",
+        "algorithm": "fedprox",
+        "partition": "feature_skew",
+        "seed": 7,
+        "samples_per_site": 300,
+        "rounds": 5,
+        "local_steps": 5,
+        "batch_size": 32,
+        "learning_rate": 0.1,
+        "mu": 0.1,
+        "min_clients": 2,
+        "timeout_seconds": 15
+      },
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.6825396825396826,
+          "pr_auc": 0.5265850699474268,
+          "log_loss": 0.6771787488626552,
+          "brier": 0.2420463154077301
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.8046875,
+          "pr_auc": 0.7911281280466393,
+          "log_loss": 0.6722490840020188,
+          "brier": 0.23959866910557312
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.7948016415868673,
+          "pr_auc": 0.9063062015560737,
+          "log_loss": 0.637953893965758,
+          "brier": 0.22258098831700296
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7606762747088499,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.7413397998500466,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6624605756101439,
+        "log_loss_defined_sites": 3,
+        "brier": 0.2347419909434354,
+        "brier_defined_sites": 3
+      },
+      "validation_history": [
+        {
+          "roc_auc": 0.6987257804549261,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6948040069484499,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6766170900417835,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2417438271657019,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7231888528747697,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7007054172043171,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6706342059162651,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23875703764482828,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7391403548107364,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7205051304102996,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6649512355036834,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2359291574016681,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.752332861079906,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7374801877728737,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6596393722458296,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2333000682470546,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7609999166905618,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7515703487802404,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6545442440890286,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2307848232307781,
+          "brier_defined_sites": 3
+        }
+      ],
+      "optimizer_steps": 75,
+      "examples_processed": 2400,
+      "communication_rounds": 5,
+      "application_payload_bytes": 78612,
+      "wall_seconds": 0.09563145891297609
+    },
+    {
+      "method": "fedavg_one_step_equal_compute",
+      "partition": "feature_skew",
+      "seed": 7,
+      "config": {
+        "experiment_id": "demo",
+        "algorithm": "fedavg",
+        "partition": "feature_skew",
+        "seed": 7,
+        "samples_per_site": 300,
+        "rounds": 25,
+        "local_steps": 1,
+        "batch_size": 32,
+        "learning_rate": 0.1,
+        "mu": 0.1,
+        "min_clients": 2,
+        "timeout_seconds": 15
+      },
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.6776556776556777,
+          "pr_auc": 0.5223157340208924,
+          "log_loss": 0.6754740303694372,
+          "brier": 0.24119978837631392
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.8080357142857143,
+          "pr_auc": 0.7956593568422058,
+          "log_loss": 0.6718031761569604,
+          "brier": 0.23938216008380106
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.7961696306429549,
+          "pr_auc": 0.9052245440008557,
+          "log_loss": 0.6344896168764682,
+          "brier": 0.22088637115826232
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.760620340861449,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.7410665449546512,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6605889411342886,
+        "log_loss_defined_sites": 3,
+        "brier": 0.23382277320612577,
+        "brier_defined_sites": 3
+      },
+      "validation_history": [
+        {
+          "roc_auc": 0.6728655161616999,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6788824410173865,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.681398218832772,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2441337619482645,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.6796044087499676,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6847142008678532,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6801071051418912,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2434882548387505,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.6895235925968786,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6807072837423145,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.678657578198758,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24276310586301253,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.6944703388472385,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6822738343900804,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6770325612551408,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2419504608789225,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7038696603032976,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6857399966181746,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6757011606141267,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24128541513026203,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7082812743062658,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6886149629275552,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6747096958720687,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24079047467364453,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7149216000955277,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6959402748352227,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6740372799477493,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24045532709539505,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7178263466679543,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6983657260032677,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6729824369597214,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23992882772905422,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7192499171560299,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7017701853546975,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6717536589837595,
+          "log_loss_defined_sites": 3,
+          "brier": 0.239315323919814,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7223830243080497,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7070535100626197,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6704351891729529,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2386572278954525,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7240509125007607,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7114946315424963,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6691388019854999,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23801046348721985,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7302289814954456,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7157547536953549,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6676288658152071,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23725782304056234,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7323438566261936,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7178574663540808,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6662934452871854,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23659301466612762,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7322709811733791,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7194169397956404,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6651403805384201,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23601853118922203,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7365736068876899,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7256877728987708,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6638564170219489,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2353806210042103,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7421644736740988,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7316031832963819,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6620453840494706,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23448580965771085,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7440038041186302,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7360999329551664,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.661053124949177,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23399183811175095,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7460145768149821,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7378315458265864,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6600023450718567,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23347002816864124,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7495065255956846,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7450909107239911,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6589600451958467,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23295539893142178,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7520940790106612,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7463683186007412,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6577851053352518,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23237203800195097,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.751444422839222,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7481581518143862,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6566012893942316,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23178812356194514,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7529096417985307,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7504933167888104,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6554476338853003,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2312173605346003,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7534551955355738,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7535044442413961,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6541459550251858,
+          "log_loss_defined_sites": 3,
+          "brier": 0.23057637061318395,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7550918567467031,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7594024146359745,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6527832975649942,
+          "log_loss_defined_sites": 3,
+          "brier": 0.22990762730515057,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7563287151264187,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7596737437122335,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6513705285150274,
+          "log_loss_defined_sites": 3,
+          "brier": 0.22921506701878655,
+          "brier_defined_sites": 3
+        }
+      ],
+      "optimizer_steps": 75,
+      "examples_processed": 2400,
+      "communication_rounds": 25,
+      "application_payload_bytes": 393407,
+      "wall_seconds": 0.3605354999890551
+    },
+    {
+      "method": "fedavg_two_sites",
+      "partition": "feature_skew",
+      "seed": 7,
+      "config": {
+        "experiment_id": "demo",
+        "algorithm": "fedavg",
+        "partition": "feature_skew",
+        "seed": 7,
+        "samples_per_site": 300,
+        "rounds": 5,
+        "local_steps": 5,
+        "batch_size": 32,
+        "learning_rate": 0.1,
+        "mu": 0.1,
+        "min_clients": 2,
+        "timeout_seconds": 15
+      },
+      "sites": {
+        "hospital1": {
+          "n": 60,
+          "roc_auc": 0.6813186813186812,
+          "pr_auc": 0.5169079395138232,
+          "log_loss": 0.6489488654117945,
+          "brier": 0.22813814535690866
+        },
+        "hospital2": {
+          "n": 60,
+          "roc_auc": 0.7868303571428571,
+          "pr_auc": 0.7880085183047664,
+          "log_loss": 0.6714166866093481,
+          "brier": 0.23923879966218095
+        },
+        "hospital3": {
+          "n": 60,
+          "roc_auc": 0.7633378932968536,
+          "pr_auc": 0.8932927057068523,
+          "log_loss": 0.7086303873265416,
+          "brier": 0.257743121252208
+        }
+      },
+      "macro_site_mean": {
+        "roc_auc": 0.7438289772527974,
+        "roc_auc_defined_sites": 3,
+        "pr_auc": 0.7327363878418139,
+        "pr_auc_defined_sites": 3,
+        "log_loss": 0.6763319797825614,
+        "log_loss_defined_sites": 3,
+        "brier": 0.2417066887570992,
+        "brier_defined_sites": 3
+      },
+      "validation_history": [
+        {
+          "roc_auc": 0.6766163652350752,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6798482110876879,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6828384687232824,
+          "log_loss_defined_sites": 3,
+          "brier": 0.24487069941153158,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.6994837376465205,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.6962690342338772,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6811681616174247,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2440540603576814,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.708629007176795,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.707542262912376,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6798075664640405,
+          "log_loss_defined_sites": 3,
+          "brier": 0.243398862957847,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7250434531758408,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7077209695079936,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6765561734966203,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2417883155746682,
+          "brier_defined_sites": 3
+        },
+        {
+          "roc_auc": 0.7373065600015956,
+          "roc_auc_defined_sites": 3,
+          "pr_auc": 0.7219771871720063,
+          "pr_auc_defined_sites": 3,
+          "log_loss": 0.6741581345118467,
+          "log_loss_defined_sites": 3,
+          "brier": 0.2406164225479436,
+          "brier_defined_sites": 3
+        }
+      ],
+      "optimizer_steps": 50,
+      "examples_processed": 1600,
+      "communication_rounds": 5,
+      "application_payload_bytes": 52523,
+      "wall_seconds": 0.06488116702530533
+    }
+  ]
+}

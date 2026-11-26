@@ -1,0 +1,23 @@
+user coordinator
+topic write experiments/+/clients/+/commands
+topic read experiments/+/clients/+/updates
+topic read experiments/+/clients/+/metrics
+topic read experiments/+/clients/+/status
+
+user hospital1
+topic read experiments/+/clients/hospital1/commands
+topic write experiments/+/clients/hospital1/updates
+topic write experiments/+/clients/hospital1/metrics
+topic write experiments/+/clients/hospital1/status
+
+user hospital2
+topic read experiments/+/clients/hospital2/commands
+topic write experiments/+/clients/hospital2/updates
+topic write experiments/+/clients/hospital2/metrics
+topic write experiments/+/clients/hospital2/status
+
+user hospital3
+topic read experiments/+/clients/hospital3/commands
+topic write experiments/+/clients/hospital3/updates
+topic write experiments/+/clients/hospital3/metrics
+topic write experiments/+/clients/hospital3/status

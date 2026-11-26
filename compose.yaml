@@ -1,0 +1,83 @@
+x-worker: &worker
+  build: .
+  user: "${HOST_UID:-1000}:${HOST_GID:-1000}"
+  environment:
+    OMP_NUM_THREADS: "1"
+    MPLCONFIGDIR: /tmp/matplotlib
+  networks: [federation]
+  depends_on:
+    broker:
+      condition: service_started
+  restart: "no"
+  mem_limit: 1g
+
+services:
+  broker:
+    image: eclipse-mosquitto:2.0.22@sha256:81a6193ae693942a3231cd3ac52875b02b7e3a19da671b2fb4b55cc874c5b279
+    user: "0:0"
+    # Copy the mode-600 host key to private tmpfs, then let Mosquitto drop to its own user.
+    entrypoint: ["/bin/sh", "-c", "cp /certs/* /run/broker/ && chown -R mosquitto:mosquitto /run/broker && exec mosquitto -c /mosquitto/config/mosquitto.conf"]
+    tmpfs: [/run/broker]
+    volumes:
+      - ./deploy/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./deploy/acl:/mosquitto/config/acl:ro
+      - ./certs/broker:/certs:ro
+    ports: ["127.0.0.1:8883:8883"]
+    networks: [federation, interfaces]
+    mem_limit: 128m
+  coordinator:
+    <<: *worker
+    command: ["coordinator", "--config", "/config/experiment.json", "--host", "broker", "--certs", "/certs", "--state", "/state/coordinator.db", "--tracking-uri", "http://mlflow:5000", "--serve"]
+    volumes:
+      - ${EXPERIMENT_CONFIG:-./configs/smoke.json}:/config/experiment.json:ro
+      - ./certs/coordinator:/certs:ro
+      - ./runtime/coordinator:/state
+    depends_on:
+      broker: {condition: service_started}
+      mlflow: {condition: service_healthy}
+  hospital1:
+    <<: *worker
+    command: ["hospital", "--site", "hospital1", "--config", "/config/experiment.json", "--host", "broker", "--certs", "/certs", "--data", "/data"]
+    volumes:
+      - ${EXPERIMENT_CONFIG:-./configs/smoke.json}:/config/experiment.json:ro
+      - ./certs/hospital1:/certs:ro
+      - ./data/hospital1:/data:ro
+  hospital2:
+    <<: *worker
+    command: ["hospital", "--site", "hospital2", "--config", "/config/experiment.json", "--host", "broker", "--certs", "/certs", "--data", "/data"]
+    volumes:
+      - ${EXPERIMENT_CONFIG:-./configs/smoke.json}:/config/experiment.json:ro
+      - ./certs/hospital2:/certs:ro
+      - ./data/hospital2:/data:ro
+  hospital3:
+    <<: *worker
+    command: ["hospital", "--site", "hospital3", "--config", "/config/experiment.json", "--host", "broker", "--certs", "/certs", "--data", "/data", "--fault", "${HOSPITAL3_FAULT:-none}"]
+    volumes:
+      - ${EXPERIMENT_CONFIG:-./configs/smoke.json}:/config/experiment.json:ro
+      - ./certs/hospital3:/certs:ro
+      - ./data/hospital3:/data:ro
+  mlflow:
+    <<: *worker
+    networks: [federation, interfaces]
+    user: "0:0"
+    entrypoint: ["/app/.venv/bin/mlflow"]
+    command: ["server", "--host", "0.0.0.0", "--port", "5000", "--backend-store-uri", "sqlite:////tracking/mlflow.db", "--artifacts-destination", "/tracking/artifacts", "--serve-artifacts", "--allowed-hosts", "mlflow:5000,localhost:5000,127.0.0.1:5000"]
+    volumes: ["tracking:/tracking"]
+    ports: ["127.0.0.1:5000:5000"]
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 3s
+      timeout: 2s
+      retries: 40
+  prometheus:
+    image: prom/prometheus:v3.7.3@sha256:49214755b6153f90a597adcbff0252cc61069f8ab69ce8411285cd4a560e8038
+    volumes: ["./deploy/prometheus.yml:/etc/prometheus/prometheus.yml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+    networks: [federation, interfaces]
+    mem_limit: 256m
+networks:
+  interfaces:
+  federation:
+    internal: true
+volumes:
+  tracking:

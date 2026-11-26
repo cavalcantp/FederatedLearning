@@ -1,0 +1,28 @@
+{
+  "status": "passed",
+  "rounds": 5,
+  "evaluated_sites": [
+    "hospital1",
+    "hospital2",
+    "hospital3"
+  ],
+  "mlflow_run_id": "d217fb92b86f4e08b65aea10664b2035",
+  "mlflow_status": "FINISHED",
+  "checkpoint_artifacts": [
+    "checkpoints/round-1.json",
+    "checkpoints/round-2.json",
+    "checkpoints/round-3.json",
+    "checkpoints/round-4.json",
+    "checkpoints/round-5.json"
+  ],
+  "prometheus_targets": [
+    "hospital2:9100",
+    "hospital1:9100",
+    "hospital3:9100",
+    "coordinator:9100"
+  ],
+  "application_payload_bytes": {
+    "sent": 37821.0,
+    "received": 34190.0
+  }
+}

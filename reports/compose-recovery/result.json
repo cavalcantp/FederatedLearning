@@ -1,0 +1,80 @@
+{
+  "config": {
+    "experiment_id": "demo",
+    "algorithm": "fedavg",
+    "partition": "iid",
+    "seed": 7,
+    "samples_per_site": 300,
+    "rounds": 5,
+    "local_steps": 5,
+    "batch_size": 32,
+    "learning_rate": 0.1,
+    "mu": 0.1,
+    "min_clients": 2,
+    "timeout_seconds": 15
+  },
+  "application_payload_bytes": {
+    "sent": 37821.0,
+    "received": 34190.0
+  },
+  "test_metrics": {
+    "hospital1": {
+      "brier": 0.2304299689683968,
+      "log_loss": 0.6537180104171781,
+      "n": 60,
+      "pr_auc": 0.85188008224856,
+      "roc_auc": 0.7440191387559808
+    },
+    "hospital2": {
+      "brier": 0.24332256431127072,
+      "log_loss": 0.6796186833913317,
+      "n": 60,
+      "pr_auc": 0.806194264691048,
+      "roc_auc": 0.8024553571428571
+    },
+    "hospital3": {
+      "brier": 0.24069488989522583,
+      "log_loss": 0.6743116606180288,
+      "n": 60,
+      "pr_auc": 0.8418030396492888,
+      "roc_auc": 0.8042269187986653
+    }
+  },
+  "missing_evaluation_sites": [],
+  "rounds": [
+    {
+      "id": 1,
+      "phase": "COMPLETED",
+      "deadline": 1795600356.5191565,
+      "started": 1795600341.5191565
+    },
+    {
+      "id": 2,
+      "phase": "COMPLETED",
+      "deadline": 1795600553.1875381,
+      "started": 1795600538.1875381
+    },
+    {
+      "id": 3,
+      "phase": "COMPLETED",
+      "deadline": 1795600554.0262895,
+      "started": 1795600539.0262895
+    },
+    {
+      "id": 4,
+      "phase": "COMPLETED",
+      "deadline": 1795600554.8732736,
+      "started": 1795600539.8732736
+    },
+    {
+      "id": 5,
+      "phase": "COMPLETED",
+      "deadline": 1795600555.6801825,
+      "started": 1795600540.6801825
+    }
+  ],
+  "events": {
+    "accepted": 18,
+    "recovery": 1
+  }
+}

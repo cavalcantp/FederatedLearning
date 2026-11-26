@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling==1.27.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "fedtoy"
+version = "0.1.0"
+description = "Reproducible synthetic three-hospital federated learning laboratory"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "torch==2.9.1", "numpy==2.3.5", "scikit-learn==1.7.2",
+  "paho-mqtt==2.1.0", "prometheus-client==0.23.1", "mlflow==3.6.0",
+  "matplotlib==3.10.7", "sqlalchemy==2.0.44",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==9.0.1", "pytest-cov==7.0.0", "ruff==0.14.6"]
+
+[project.scripts]
+fedtoy = "fedtoy.cli:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: requires a running TLS Mosquitto broker"]
+
+[tool.ruff]
+line-length = 100
+
+[tool.coverage.run]
+source = ["fedtoy"]
+
+
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true

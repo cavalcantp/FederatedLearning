@@ -1,0 +1,1 @@
+"""Synthetic federated learning laboratory."""

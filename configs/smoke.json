@@ -1,0 +1,6 @@
+{
+  "experiment_id": "demo", "algorithm": "fedavg", "partition": "iid",
+  "seed": 7, "samples_per_site": 300, "rounds": 5, "local_steps": 5,
+  "batch_size": 32, "learning_rate": 0.1, "mu": 0.1,
+  "min_clients": 2, "timeout_seconds": 15
+}

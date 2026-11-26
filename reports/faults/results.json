@@ -1,0 +1,125 @@
+[
+  {
+    "scenario": "baseline",
+    "participants": [
+      3,
+      3,
+      3
+    ],
+    "committed_rounds": 3,
+    "checkpoint_hash": "ca6aab877f8bfcc0c875dfeef5d529d880d52e7fd75bd21999841c072525b3b7",
+    "events": {
+      "accepted": 12
+    },
+    "evaluated_sites": [
+      "hospital1",
+      "hospital2",
+      "hospital3"
+    ],
+    "status": "passed"
+  },
+  {
+    "scenario": "duplicate",
+    "participants": [
+      3,
+      3,
+      3
+    ],
+    "committed_rounds": 3,
+    "checkpoint_hash": "ca6aab877f8bfcc0c875dfeef5d529d880d52e7fd75bd21999841c072525b3b7",
+    "events": {
+      "accepted": 12,
+      "stale": 1
+    },
+    "evaluated_sites": [
+      "hospital1",
+      "hospital2",
+      "hospital3"
+    ],
+    "status": "passed"
+  },
+  {
+    "scenario": "stale",
+    "participants": [
+      3,
+      3,
+      3
+    ],
+    "committed_rounds": 3,
+    "checkpoint_hash": "ca6aab877f8bfcc0c875dfeef5d529d880d52e7fd75bd21999841c072525b3b7",
+    "events": {
+      "accepted": 12,
+      "stale": 1
+    },
+    "evaluated_sites": [
+      "hospital1",
+      "hospital2",
+      "hospital3"
+    ],
+    "status": "passed"
+  },
+  {
+    "scenario": "slow",
+    "participants": [
+      2,
+      3,
+      3
+    ],
+    "committed_rounds": 3,
+    "checkpoint_hash": "080b595c1b43c032e1347c94be27ff603d97cb01e3b143a3b6f7a4e46526f063",
+    "events": {
+      "accepted": 11,
+      "duplicate": 6,
+      "stale": 4
+    },
+    "evaluated_sites": [
+      "hospital1",
+      "hospital2",
+      "hospital3"
+    ],
+    "status": "passed"
+  },
+  {
+    "scenario": "disconnect",
+    "participants": [
+      2,
+      3,
+      3
+    ],
+    "committed_rounds": 3,
+    "checkpoint_hash": "080b595c1b43c032e1347c94be27ff603d97cb01e3b143a3b6f7a4e46526f063",
+    "events": {
+      "accepted": 11,
+      "duplicate": 6,
+      "stale": 1
+    },
+    "evaluated_sites": [
+      "hospital1",
+      "hospital2",
+      "hospital3"
+    ],
+    "status": "passed"
+  },
+  {
+    "scenario": "restart",
+    "participants": [
+      2,
+      3,
+      3
+    ],
+    "committed_rounds": 3,
+    "checkpoint_hash": "080b595c1b43c032e1347c94be27ff603d97cb01e3b143a3b6f7a4e46526f063",
+    "events": {
+      "accepted": 11,
+      "duplicate": 6,
+      "recovery": 1,
+      "stale": 4
+    },
+    "evaluated_sites": [
+      "hospital1",
+      "hospital2",
+      "hospital3"
+    ],
+    "status": "passed"
+  }
+]

@@ -1,0 +1,6 @@
+{
+  "experiment_id": "benchmark", "algorithm": "fedavg", "partition": "iid",
+  "seed": 7, "samples_per_site": 900, "rounds": 30, "local_steps": 5,
+  "batch_size": 64, "learning_rate": 0.15, "mu": 0.1,
+  "min_clients": 2, "timeout_seconds": 15
+}
