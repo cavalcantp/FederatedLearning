@@ -53,15 +53,13 @@ def run(scenario, root):
     ]
     try:
         for site in SITES:
-            fault = (
-                ("slow" if scenario == "restart" else scenario) if site == "hospital3" else "none"
-            )
+            fault = ("slow" if scenario == "restart" else scenario) if site == "vault3" else "none"
             if fault == "baseline":
                 fault = "none"
             launch(
                 site,
                 [
-                    "hospital",
+                    "vault",
                     *common,
                     "--site",
                     site,

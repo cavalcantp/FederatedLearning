@@ -50,7 +50,7 @@ def test_missing_certificate_rejected():
 def test_wrong_hostname_rejected():
     with socket.create_connection(("localhost", 8883), timeout=3) as raw:
         with pytest.raises(ssl.SSLCertVerificationError):
-            context("hospital1").wrap_socket(raw, server_hostname="not-the-broker.invalid")
+            context("vault1").wrap_socket(raw, server_hostname="not-the-broker.invalid")
 
 
 def test_untrusted_certificate_rejected(tmp_path):
@@ -70,7 +70,7 @@ def test_untrusted_certificate_rejected(tmp_path):
             "-out",
             str(cert),
             "-subj",
-            "/CN=hospital1",
+            "/CN=vault1",
         ],
         check=True,
         capture_output=True,
@@ -82,7 +82,7 @@ def test_acl_denies_impersonation_and_cross_site_updates():
     client = mqtt.Client(
         mqtt.CallbackAPIVersion.VERSION2, client_id=f"acl-{uuid.uuid4()}", protocol=mqtt.MQTTv5
     )
-    client.tls_set_context(context("hospital1"))
+    client.tls_set_context(context("vault1"))
     connected, subscribed, published = threading.Event(), threading.Event(), threading.Event()
     received, publish_codes = [], []
     client.on_connect = lambda *args: connected.set()
@@ -95,11 +95,11 @@ def test_acl_denies_impersonation_and_cross_site_updates():
     client.connect("localhost", 8883)
     client.loop_start()
     other = MQTTTransport(
-        "hospital2",
+        "vault2",
         "localhost",
         8883,
-        ROOT / "certs/hospital2",
-        ["experiments/security/clients/hospital2/commands"],
+        ROOT / "certs/vault2",
+        ["experiments/security/clients/vault2/commands"],
         Metrics(),
     )
     coordinator = MQTTTransport(
@@ -107,20 +107,20 @@ def test_acl_denies_impersonation_and_cross_site_updates():
         "localhost",
         8883,
         ROOT / "certs/coordinator",
-        ["experiments/security/clients/hospital2/updates"],
+        ["experiments/security/clients/vault2/updates"],
         Metrics(),
     )
     try:
         assert connected.wait(5)
-        client.subscribe("experiments/security/clients/hospital2/updates", qos=1)
+        client.subscribe("experiments/security/clients/vault2/updates", qos=1)
         assert subscribed.wait(5)
         other.start()
         coordinator.start()
-        other.publish("experiments/security/clients/hospital2/updates", b"allowed-control")
+        other.publish("experiments/security/clients/vault2/updates", b"allowed-control")
         assert coordinator.receive(timeout=5)[1] == b"allowed-control"
         time.sleep(0.5)
         assert received == []  # Mosquitto may accept SUBSCRIBE but filter unauthorized deliveries.
-        client.publish("experiments/security/clients/hospital2/updates", b"impersonation", qos=1)
+        client.publish("experiments/security/clients/vault2/updates", b"impersonation", qos=1)
         assert published.wait(5)
         assert publish_codes[-1].is_failure
         assert coordinator.receive(timeout=0.5) is None

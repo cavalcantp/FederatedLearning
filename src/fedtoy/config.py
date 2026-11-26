@@ -7,7 +7,7 @@ import math
 from pathlib import Path
 import re
 
-SITES = ("hospital1", "hospital2", "hospital3")
+SITES = ("vault1", "vault2", "vault3")
 
 
 @dataclass(frozen=True)

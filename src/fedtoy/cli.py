@@ -9,16 +9,16 @@ from .config import Config, SITES
 def main():
     parser = argparse.ArgumentParser(description="Synthetic federated learning laboratory")
     sub = parser.add_subparsers(dest="command", required=True)
-    for command in ("generate", "simulate", "benchmark", "coordinator", "hospital"):
+    for command in ("generate", "simulate", "benchmark", "coordinator", "vault"):
         p = sub.add_parser(command)
         p.add_argument("--config", default="configs/smoke.json")
-        if command in {"generate", "hospital"}:
+        if command in {"generate", "vault"}:
             p.add_argument("--data", default="data")
         if command in {"simulate", "benchmark"}:
             p.add_argument("--output", default=f"reports/{command}")
         if command == "benchmark":
             p.add_argument("--seeds", default="7,17,27")
-        if command in {"coordinator", "hospital"}:
+        if command in {"coordinator", "vault"}:
             p.add_argument("--host", default="localhost")
             p.add_argument("--port", type=int, default=8883)
             p.add_argument("--certs", required=True)
@@ -29,7 +29,7 @@ def main():
             p.add_argument(
                 "--serve", action="store_true", help="keep metrics available after completion"
             )
-        if command == "hospital":
+        if command == "vault":
             p.add_argument("--site", choices=SITES, required=True)
             p.add_argument(
                 "--fault",
@@ -60,9 +60,9 @@ def main():
 
         benchmark(config, [int(s) for s in args.seeds.split(",")], args.output)
     else:
-        from .runtime import coordinator, hospital
+        from .runtime import coordinator, vault
 
-        (coordinator if args.command == "coordinator" else hospital)(config, args)
+        (coordinator if args.command == "coordinator" else vault)(config, args)
 
 
 if __name__ == "__main__":

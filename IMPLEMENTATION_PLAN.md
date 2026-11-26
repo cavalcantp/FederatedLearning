@@ -6,7 +6,7 @@ Work through the milestones below sequentially. Make reasonable implementation d
 
 ## Objective
 
-Simulate three hospitals collaboratively training a binary classification model while keeping their training data local. Use MQTT for coordination, mutual TLS for participant authentication, and topic ACLs for authorization.
+Simulate three data vaults collaboratively training a binary classification model while keeping their training data local. Use MQTT for coordination, mutual TLS for participant authentication, and topic ACLs for authorization.
 
 Compare FedSGD, FedAvg and FedProx under different data distributions. Demonstrate failure recovery, reproducible experiments and useful observability.
 
@@ -18,7 +18,7 @@ Use:
 
 - Python and PyTorch for training.
 - Eclipse Mosquitto and a maintained Python MQTT client.
-- Docker Compose for the broker, coordinator and three hospital clients.
+- Docker Compose for the broker, coordinator and three data vault clients.
 - MLflow for experiment tracking.
 - Prometheus for operational metrics.
 - Synthetic data only.
@@ -48,7 +48,7 @@ Document the generation process and distinguish feature-distribution changes fro
 
 Each site has disjoint training, validation and test splits. Fit preprocessing only on allowed training data. For the initial version, use a fixed, documented preprocessing scheme to avoid accidentally requiring pooled private statistics.
 
-Store site datasets in separate directories. Hospital containers must mount only their own datasets.
+Store site datasets in separate directories. Data Vault containers must mount only their own datasets.
 
 The synthetic-data generator and centralized benchmark may access all data offline. The federated coordinator must not mount or read site datasets.
 
@@ -86,7 +86,7 @@ Deliver a working simulator before adding networking.
 Separate the implementation into:
 
 - Coordinator: owns global models, experiment configuration and durable round state.
-- Hospital client: owns local data, training and evaluation.
+- Data Vault client: owns local data, training and evaluation.
 - Broker: routes authorized messages.
 
 Suggested topic structure:
@@ -146,28 +146,28 @@ Provide scripts that generate a local development certificate authority and dist
 
 - MQTT broker.
 - Coordinator.
-- Each hospital client.
+- Each data vault client.
 
 Configure the broker to:
 
 - Require TLS and valid client certificates.
 - Reject anonymous clients.
 - Map certificate identities to authorization rules.
-- Restrict each hospital to its own command, update, metrics and status topics.
+- Restrict each data vault to its own command, update, metrics and status topics.
 - Give the coordinator only the permissions it needs.
 
 Clients must validate the broker certificate and hostname. Do not disable verification.
 
 Keep private keys outside version control. Include a documented certificate-regeneration process and clearly identify this as development PKI.
 
-Hospital clients initiate outbound broker connections and expose no public inbound application port. If metrics endpoints are used, keep them on the private Compose network.
+Data Vault clients initiate outbound broker connections and expose no public inbound application port. If metrics endpoints are used, keep them on the private Compose network.
 
 Demonstrate rejection of:
 
 - A client without a certificate.
 - A certificate signed by an untrusted CA.
-- A hospital attempting to publish under another hospital’s identity.
-- A hospital attempting to read another hospital’s updates.
+- A data vault attempting to publish under another data vault’s identity.
+- A data vault attempting to read another data vault’s updates.
 - A client connecting with incorrect server hostname verification.
 
 Explain that TLS protects transport, while the coordinator still sees plaintext updates in this baseline.
@@ -196,8 +196,8 @@ Provide a basic Prometheus configuration. Grafana is optional; a reproducible re
 
 Provide deterministic fault-injection controls for:
 
-- A slow hospital.
-- A hospital disconnecting during a round.
+- A slow data vault.
+- A data vault disconnecting during a round.
 - Duplicate application-level update submission.
 - A stale update arriving after the round closes.
 - Coordinator restart while collecting updates.
@@ -216,7 +216,7 @@ Keep retries bounded. Make failure outcomes explicit rather than silently skippi
 
 Compare:
 
-- Local-only training at each hospital.
+- Local-only training at each data vault.
 - Centralized training on the pooled synthetic training data.
 - FedSGD.
 - FedAvg.
@@ -246,7 +246,7 @@ Create plots and a concise report addressing:
 - Whether additional local steps reduce communication at a cost to convergence.
 - Whether FedProx helps under the tested conditions.
 - Which sites benefit or lose relative to local-only training.
-- What happens when one hospital is unavailable.
+- What happens when one data vault is unavailable.
 
 Report observed results honestly. Do not assume FedProx must outperform FedAvg.
 
@@ -275,7 +275,7 @@ Document commands for:
 - Opening tracking/metrics interfaces.
 - Stopping and cleaning up the environment.
 
-The core release is complete when a fresh checkout can run a three-hospital experiment, demonstrate TLS/ACL enforcement and recovery, and generate the comparison report.
+The core release is complete when a fresh checkout can run a three-data vault experiment, demonstrate TLS/ACL enforcement and recovery, and generate the comparison report.
 
 ## Optional extensions — separate follow-up work
 

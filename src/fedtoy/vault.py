@@ -1,4 +1,4 @@
-"""Hospital application service. Receives only this hospital's data and commands."""
+"""Data Vault application service. Receives only this vault's data and commands."""
 
 from time import perf_counter
 from .config import SITES
@@ -7,7 +7,7 @@ from .learning import STRATEGIES, model_hash, round_seed
 from .protocol import bind_topic, decode, envelope, pack_tensors, unpack_tensors
 
 
-class Hospital:
+class DataVault:
     def __init__(self, site, config, splits):
         if site not in SITES:
             raise ValueError("unknown site")

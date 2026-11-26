@@ -24,7 +24,7 @@ def test_cli_generate_and_simulate(tmp_path, monkeypatch):
         ["fedtoy", "generate", "--config", str(config), "--data", str(tmp_path / "data")],
     )
     main()
-    assert (tmp_path / "data/hospital1/test.npz").exists()
+    assert (tmp_path / "data/vault1/test.npz").exists()
     monkeypatch.setattr(
         sys,
         "argv",

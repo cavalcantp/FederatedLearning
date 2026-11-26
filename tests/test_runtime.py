@@ -7,14 +7,14 @@ import pytest
 from fedtoy import runtime
 from fedtoy.config import Config
 from fedtoy.data import generate, save
-from fedtoy.hospital import Hospital
+from fedtoy.vault import DataVault
 from fedtoy.protocol import decode, topic
 from fedtoy.state import RoundStore
 
 
 def test_coordinator_runs_and_resumes_without_reaggregation(tmp_path, monkeypatch):
     config = Config(rounds=2)
-    hospitals = {site: Hospital(site, config, splits) for site, splits in generate(config).items()}
+    vaults = {site: DataVault(site, config, splits) for site, splits in generate(config).items()}
 
     class InMemoryTransport:
         def __init__(self, *args):
@@ -26,7 +26,7 @@ def test_coordinator_runs_and_resumes_without_reaggregation(tmp_path, monkeypatc
         def publish(self, received_topic, raw):
             message = decode(raw)
             site = message["client_id"]
-            response = hospitals[site].handle(raw, received_topic)
+            response = vaults[site].handle(raw, received_topic)
             channel = "updates" if message["payload_type"] == "train" else "metrics"
             self.queue.append((topic(config, site, channel), response))
 
@@ -91,17 +91,17 @@ def test_coordinator_failed_state_is_explicit(tmp_path, monkeypatch):
 
 
 @pytest.mark.parametrize("fault", ["none", "duplicate", "stale", "slow", "disconnect"])
-def test_hospital_runtime_and_faults(tmp_path, monkeypatch, fault):
+def test_vault_runtime_and_faults(tmp_path, monkeypatch, fault):
     config = Config(rounds=2)
     save(generate(config), tmp_path, config)
     store = RoundStore(tmp_path / "state.db", config)
     store.start()
     store.dispatch()
-    command = store.commands()["hospital1"]
+    command = store.commands()["vault1"]
     messages = deque(
         [
-            (topic(config, "hospital1", "commands"), command),
-            (topic(config, "hospital1", "commands"), b"bad"),
+            (topic(config, "vault1", "commands"), command),
+            (topic(config, "vault1", "commands"), b"bad"),
         ]
     )
     sent = []
@@ -127,8 +127,8 @@ def test_hospital_runtime_and_faults(tmp_path, monkeypatch, fault):
     monkeypatch.setattr(runtime, "MQTTTransport", InMemoryTransport)
     monkeypatch.setattr(runtime.time, "sleep", lambda seconds: None)
     args = SimpleNamespace(
-        site="hospital1",
-        data=tmp_path / "hospital1",
+        site="vault1",
+        data=tmp_path / "vault1",
         metrics_port=0,
         host="unused",
         port=8883,
@@ -136,6 +136,6 @@ def test_hospital_runtime_and_faults(tmp_path, monkeypatch, fault):
         fault=fault,
     )
     with pytest.raises(KeyboardInterrupt):
-        runtime.hospital(config, args)
+        runtime.vault(config, args)
     assert len(sent) == (2 if fault == "duplicate" else 1)
     store.close()

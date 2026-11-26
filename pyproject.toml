@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "fedtoy"
 version = "0.1.0"
-description = "Reproducible synthetic three-hospital federated learning laboratory"
+description = "Reproducible synthetic three-data-vault federated learning laboratory"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "torch==2.9.1", "numpy==2.3.5", "scikit-learn==1.7.2",

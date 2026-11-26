@@ -90,7 +90,7 @@ def render_report(rows, metadata, output):
         "",
         "FedSGD uses one minibatch per client per round. FedAvg/FedProx use the configured local steps. "
         "The one-step FedAvg variant multiplies rounds to match total local steps/examples with regular FedAvg. "
-        "Centralized training uses the same steps as one hospital trajectory; local-only uses that many at each site. "
+        "Centralized training uses the same steps as one vault trajectory; local-only uses that many at each site. "
         "Thus equal-round comparisons have different compute budgets. Wall time is sequential CPU simulator time.",
         "",
         "Payload counts are actual lengths of the simulator's serialized command/update JSON, including envelopes. "
@@ -160,7 +160,7 @@ def render_report(rows, metadata, output):
         one = means[partition, "fedavg_one_step_equal_compute"]["roc_auc"] - fedavg
         lines.append(
             f"- **{partition}:** FedProx minus FedAvg site-mean AUC = {delta:+.4f}; "
-            f"removing hospital3 from training = {missing:+.4f}; one-step equal-compute FedAvg "
+            f"removing vault3 from training = {missing:+.4f}; one-step equal-compute FedAvg "
             f"minus multi-step FedAvg = {one:+.4f}. Multi-step training uses "
             f"{metadata['base_config']['local_steps']}× fewer communication rounds in that comparison."
         )
@@ -196,7 +196,7 @@ def render_report(rows, metadata, output):
         "Differences across distributions also reflect evaluation difficulty and prevalence, especially PR-AUC. "
         "The proximal term is not guaranteed to improve utility. Three seeds describe variability, not statistical significance.",
         "",
-        "The two-site variant measures utility when hospital3 is absent throughout training, while still evaluating "
+        "The two-site variant measures utility when vault3 is absent throughout training, while still evaluating "
         "on its offline test set. Broker fault/recovery evidence is separate in `../faults/results.json` when generated "
         "by the integration harness. A quorum failure terminates training; duplicates/stale replies cannot change a committed checkpoint.",
     ]

@@ -34,7 +34,7 @@ def main():
     run = get(f"http://localhost:5000/api/2.0/mlflow/runs/get?run_id={run_id}")["run"]
     assert run["info"]["status"] == "FINISHED"
     metrics = {m["key"]: m["value"] for m in run["data"]["metrics"]}
-    assert all(f"test_hospital{i}.roc_auc" in metrics for i in (1, 2, 3))
+    assert all(f"test_vault{i}.roc_auc" in metrics for i in (1, 2, 3))
     artifacts = get(
         f"http://localhost:5000/api/2.0/mlflow/artifacts/list?run_id={run_id}&path=checkpoints"
     )

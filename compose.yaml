@@ -35,27 +35,27 @@ services:
     depends_on:
       broker: {condition: service_started}
       mlflow: {condition: service_healthy}
-  hospital1:
+  vault1:
     <<: *worker
-    command: ["hospital", "--site", "hospital1", "--config", "/config/experiment.json", "--host", "broker", "--certs", "/certs", "--data", "/data"]
+    command: ["vault", "--site", "vault1", "--config", "/config/experiment.json", "--host", "broker", "--certs", "/certs", "--data", "/data"]
     volumes:
       - ${EXPERIMENT_CONFIG:-./configs/smoke.json}:/config/experiment.json:ro
-      - ./certs/hospital1:/certs:ro
-      - ./data/hospital1:/data:ro
-  hospital2:
+      - ./certs/vault1:/certs:ro
+      - ./data/vault1:/data:ro
+  vault2:
     <<: *worker
-    command: ["hospital", "--site", "hospital2", "--config", "/config/experiment.json", "--host", "broker", "--certs", "/certs", "--data", "/data"]
+    command: ["vault", "--site", "vault2", "--config", "/config/experiment.json", "--host", "broker", "--certs", "/certs", "--data", "/data"]
     volumes:
       - ${EXPERIMENT_CONFIG:-./configs/smoke.json}:/config/experiment.json:ro
-      - ./certs/hospital2:/certs:ro
-      - ./data/hospital2:/data:ro
-  hospital3:
+      - ./certs/vault2:/certs:ro
+      - ./data/vault2:/data:ro
+  vault3:
     <<: *worker
-    command: ["hospital", "--site", "hospital3", "--config", "/config/experiment.json", "--host", "broker", "--certs", "/certs", "--data", "/data", "--fault", "${HOSPITAL3_FAULT:-none}"]
+    command: ["vault", "--site", "vault3", "--config", "/config/experiment.json", "--host", "broker", "--certs", "/certs", "--data", "/data", "--fault", "${VAULT3_FAULT:-none}"]
     volumes:
       - ${EXPERIMENT_CONFIG:-./configs/smoke.json}:/config/experiment.json:ro
-      - ./certs/hospital3:/certs:ro
-      - ./data/hospital3:/data:ro
+      - ./certs/vault3:/certs:ro
+      - ./data/vault3:/data:ro
   mlflow:
     <<: *worker
     networks: [federation, interfaces]

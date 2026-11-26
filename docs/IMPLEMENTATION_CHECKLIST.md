@@ -32,3 +32,11 @@ and all four Prometheus targets were verified. A 63-run three-seed benchmark and
 
 See `VALIDATION.md` for commands, evidence, environment-specific staging and limits.
 Optional privacy algorithms, SCAFFOLD and production deployment remain follow-up work.
+
+## Data Vault naming revision
+
+Participant IDs and services now use `vault1`–`vault3`; the client is `DataVault`
+and the command is `fedtoy vault`. After the rename, 53 local tests passed at
+93.52% statement coverage. Earlier live validation evidence is archived unchanged
+under `reports/archive/pre-vault/`. Fresh certificates, data and coordinator state
+are required for the renamed deployment; see README migration commands.

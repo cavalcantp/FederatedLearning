@@ -20,7 +20,7 @@ def main():
         shutil.copytree(
             root / name, destination / name, ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
         )
-    for identity in ("broker", "coordinator", "hospital1", "hospital2", "hospital3"):
+    for identity in ("broker", "coordinator", "vault1", "vault2", "vault3"):
         shutil.copytree(root / "certs" / identity, destination / "certs" / identity)
     (destination / "runtime/coordinator").mkdir(parents=True)
     (destination / ".env").write_text(f"HOST_UID={os.getuid()}\nHOST_GID={os.getgid()}\n")

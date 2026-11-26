@@ -145,11 +145,11 @@ def coordinator(config, args):
         store.close()
 
 
-def hospital(config, args):
+def vault(config, args):
     from .data import load_site
-    from .hospital import Hospital
+    from .vault import DataVault
 
-    worker = Hospital(args.site, config, load_site(args.data, config))
+    worker = DataVault(args.site, config, load_site(args.data, config))
     metrics = Metrics(args.metrics_port)
     transport = MQTTTransport(
         args.site, args.host, args.port, args.certs, [topic(config, args.site, "commands")], metrics

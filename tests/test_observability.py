@@ -21,12 +21,12 @@ def test_mlflow_checkpoint_and_resume(tmp_path):
     config = Config()
     tracker = Tracker(config, uri, tmp_path / "state")
     tracker.checkpoint(
-        1, pack_tensors(initial_state()), {"hospital1": {"roc_auc": 0.75, "pr_auc": None}}
+        1, pack_tensors(initial_state()), {"vault1": {"roc_auc": 0.75, "pr_auc": None}}
     )
     resumed = Tracker(config, uri, tmp_path / "state")
     assert resumed.run_id == tracker.run_id
     run = resumed.client.get_run(resumed.run_id)
     assert run.data.params["seed"] == "7"
-    assert run.data.metrics["hospital1.roc_auc"] == 0.75
+    assert run.data.metrics["vault1.roc_auc"] == 0.75
     resumed.finish()
     assert resumed.client.get_run(resumed.run_id).info.status == "FINISHED"

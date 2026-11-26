@@ -13,3 +13,7 @@ mlruns/
 .DS_Store
 *.egg-info/
 
+
+# Generated state preserved during the Data Vault naming migration.
+data-before-vaults-*/
+certs-before-vaults-*/

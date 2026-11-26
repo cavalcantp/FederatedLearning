@@ -14,21 +14,21 @@
     "timeout_seconds": 15
   },
   "sites": {
-    "hospital1": {
+    "vault1": {
       "n": 60,
       "roc_auc": 0.7440191387559808,
       "pr_auc": 0.85188008224856,
       "log_loss": 0.6537180176976977,
       "brier": 0.23042997256687217
     },
-    "hospital2": {
+    "vault2": {
       "n": 60,
       "roc_auc": 0.8024553571428571,
       "pr_auc": 0.806194264691048,
       "log_loss": 0.6796186855570269,
       "brier": 0.2433225653415037
     },
-    "hospital3": {
+    "vault3": {
       "n": 60,
       "roc_auc": 0.8042269187986653,
       "pr_auc": 0.8418030396492888,
@@ -101,6 +101,6 @@
   "optimizer_steps": 75,
   "examples_processed": 2400,
   "communication_rounds": 5,
-  "application_payload_bytes": 78672,
-  "wall_seconds": 0.8688929999480024
+  "application_payload_bytes": 78492,
+  "wall_seconds": 0.6995606670388952
 }

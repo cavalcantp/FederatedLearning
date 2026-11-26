@@ -37,7 +37,7 @@ def test_single_step_weight_average_equals_gradient_aggregation():
 
 def test_zero_prox_and_reproducibility():
     config = Config(mu=0, local_steps=7)
-    train = generate(config)["hospital1"]["train"]
+    train = generate(config)["vault1"]["train"]
     state = initial_state()
     a = STRATEGIES["fedavg"].train(state, train.x, train.y, config, 12)
     for algorithm in ("fedavg", "fedprox"):
@@ -62,7 +62,7 @@ def test_data_disjoint_reproducible_and_roundtrip(partition, tmp_path):
             assert torch.equal(split.x, loaded[name].x)
             assert split.x.abs().max() <= 1
     with pytest.raises(ValueError, match="mismatch"):
-        load_site(tmp_path / "hospital1", replace(config, seed=100))
+        load_site(tmp_path / "vault1", replace(config, seed=100))
 
 
 def test_aggregation_rejects_bad_inputs():

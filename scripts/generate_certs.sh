@@ -7,7 +7,7 @@ chmod 700 "$ROOT/ca"
 umask 077
 openssl req -x509 -newkey rsa:2048 -nodes -sha256 -days 30 \
   -keyout "$ROOT/ca/ca.key" -out "$ROOT/ca/ca.crt" -subj '/CN=fedtoy-development-ca' 2>/dev/null
-for identity in broker coordinator hospital1 hospital2 hospital3; do
+for identity in broker coordinator vault1 vault2 vault3; do
   mkdir -p "$ROOT/$identity"
   cp "$ROOT/ca/ca.crt" "$ROOT/$identity/ca.crt"
   openssl req -new -newkey rsa:2048 -nodes -keyout "$ROOT/$identity/$identity.key" \

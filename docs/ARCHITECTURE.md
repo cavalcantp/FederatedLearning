@@ -2,12 +2,12 @@
 
 ```mermaid
 flowchart LR
-  G[Offline synthetic generator] --> D1[(Hospital 1 data)]
-  G --> D2[(Hospital 2 data)]
-  G --> D3[(Hospital 3 data)]
-  D1 --> H1[Hospital 1]
-  D2 --> H2[Hospital 2]
-  D3 --> H3[Hospital 3]
+  G[Offline synthetic generator] --> D1[(Data Vault 1 data)]
+  G --> D2[(Data Vault 2 data)]
+  G --> D3[(Data Vault 3 data)]
+  D1 --> H1[Data Vault 1]
+  D2 --> H2[Data Vault 2]
+  D3 --> H3[Data Vault 3]
   H1 <-->|mTLS / QoS 1| B[Mosquitto + certificate ACLs]
   H2 <-->|mTLS / QoS 1| B
   H3 <-->|mTLS / QoS 1| B
@@ -22,7 +22,7 @@ flowchart LR
 
 The simulator is an offline adapter; it may read all synthetic data. The network
 coordinator never imports the data loader and mounts only configuration, its own
-certificate and state. Hospital containers mount only their own data and key.
+certificate and state. Data Vault containers mount only their own data and key.
 The broker mounts only its own key. The CA private key stays outside all containers.
 
 ## Components and patterns
@@ -30,7 +30,7 @@ The broker mounts only its own key. The CA private key stays outside all contain
 - `learning.py`: Strategy interface and FedSGD/FedAvg/FedProx implementations.
   Explicit weighted aggregation is also the seam for future aggregation mechanisms.
 - `data.py`, `evaluation.py`: offline generation, local loading and aggregate evaluation.
-- `hospital.py`: local application service; deterministic training and bounded response cache.
+- `vault.py`: local application service; deterministic training and bounded response cache.
 - `protocol.py`: bounded JSON envelope, tensors, context and topic validation.
 - `state.py`: SQLite repository and round state machine; no broker dependency.
 - `transport.py`: MQTT adapter; background callback only enqueues bounded messages.
@@ -47,10 +47,10 @@ generic dependency-injection framework or factory hierarchy for this small examp
 1. Coordinator persists CREATED with the current global model and absolute deadline.
 2. DISPATCHED → COLLECTING is durable before publishing commands. Recovery resends
    the same deterministic command IDs every two seconds until the original deadline.
-3. Hospital validates topic, experiment/config hash, model hash and tensor schema.
+3. Data Vault validates topic, experiment/config hash, model hash and tensor schema.
    It trains from that checkpoint with a deterministic round/site seed, resetting
    plain SGD each round. Repeated commands return a cached response; a restarted
-   hospital deterministically recomputes it.
+   data vault deterministically recomputes it.
 4. Coordinator checks topic identity against the envelope (the broker binds that
    topic to the certificate CN), round, deadline, config, input model, sample count,
    tensor schema, finite values and aggregate metrics. The fixed synthetic manifest
@@ -64,13 +64,13 @@ generic dependency-injection framework or factory hierarchy for this small examp
    A single SQLite transaction stores output model and AGGREGATED. A restart can
    never reapply a committed aggregation. MLflow logging follows that transaction;
    then the state becomes COMPLETED and the next round starts.
-8. At the final round, evaluate commands distribute the final model. Hospitals
+8. At the final round, evaluate commands distribute the final model. Data Vaults
    return test summaries only. Missing evaluation sites are explicit in `result.json`.
 
 Training/update messages are never retained. QoS 1 is at-least-once delivery, not
 exactly-once computation. Broker sessions are not durable; command redelivery and
-SQLite state supply recovery. Hospital computations may repeat but cannot apply twice.
-Reconnected hospitals resubscribe and receive subsequent resent work. Clock deadlines
+SQLite state supply recovery. Data Vault computations may repeat but cannot apply twice.
+Reconnected data vaults resubscribe and receive subsequent resent work. Clock deadlines
 use wall time to survive process restarts; major host clock adjustments are unsupported.
 
 ## Protocol and limits

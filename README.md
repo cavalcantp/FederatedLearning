@@ -1,6 +1,7 @@
 # Federated learning toy platform
 
-Three synthetic hospitals train a small CPU PyTorch classifier through an mTLS-protected
+Three **Data Vaults** (`vault1`, `vault2`, and `vault3`) keep synthetic data locally
+and train a small CPU PyTorch classifier through an mTLS-protected
 Mosquitto broker. FedSGD, FedAvg and FedProx share independently tested learning logic;
 SQLite makes coordinator recovery durable. MLflow records checkpoints and site summaries,
 and Prometheus exposes operational metrics. This is educational software using synthetic
@@ -24,6 +25,29 @@ The simulator finishes without Docker. Its JSON checkpoint uses safe tensor seri
 Generated data, certificates, databases and runtime logs are ignored by Git. If this
 macOS workspace skips hidden editable-install `.pth` files, prefix local commands with
 `PYTHONPATH=src`; see the validation record for details.
+
+## Upgrading an earlier demo to Data Vaults
+
+The participant IDs, CLI command (`fedtoy vault`), certificate names, MQTT topics,
+Compose services and fault variable (`VAULT3_FAULT`) now use the vault names. Start
+with fresh generated data, certificates and coordinator state; old checkpoints contain
+the previous participant identities. Preserve previous generated files before regenerating:
+
+```sh
+# Stop the earlier stack using its original Compose file/directory first.
+# If you used the staged demo, run docker compose down from that staging directory.
+mv data "data-before-vaults-$(date +%s)"
+mv certs "certs-before-vaults-$(date +%s)"
+mv runtime/coordinator "runtime/coordinator-before-vaults-$(date +%s)"
+scripts/generate_certs.sh
+uv run fedtoy generate --config configs/smoke.json --data data
+mkdir -p runtime/coordinator
+```
+
+Only run the `mv` commands for directories that exist. The archive directories remain
+ignored by Git. For a staged deployment, create a new staging directory with
+`scripts/stage_demo.py` after regeneration. Historical live-test evidence is preserved
+under `reports/archive/pre-vault/`; it has not been relabeled as a new deployment.
 
 ## Run the complete federation
 
@@ -51,9 +75,9 @@ round phases and JSON checkpoints together. No coordinator volume contains site 
   `fedtoy_messages_total`, `fedtoy_payload_bytes_total`, `fedtoy_missing_clients`. Counters reset on process
   restart; `result.json` byte counters describe the final coordinator process lifetime.
 - Broker: localhost:8883, client certificate required; no plaintext listener.
-- Hospital metrics are reachable only within the Compose network.
+- Data Vault metrics are reachable only within the Compose network.
 
-The default is five rounds, five local SGD steps, batch size 32, three hospitals,
+The default is five rounds, five local SGD steps, batch size 32, three data vaults,
 and a minimum of two participants after a 15-second timeout. Fewer participants fail
 the experiment explicitly. Commands are resent every two seconds within the original
 round deadline; there are no automatic failed-round retries.
@@ -70,7 +94,7 @@ docker compose up -d
 A restart with the same state resumes the current experiment; it does not start a new
 one. A changed configuration requires a fresh state directory. Set `EXPERIMENT_CONFIG`
 to a different JSON path before Compose starts, and regenerate datasets from that same
-configuration. Each hospital checks its local generation manifest against the config.
+configuration. Each data vault checks its local generation manifest against the config.
 
 ### macOS Documents access
 
@@ -97,12 +121,12 @@ docker compose down
 docker compose up -d broker
 RUN_MQTT_TESTS=1 uv run pytest -m integration -v
 
-# Launch local Python hospital/coordinator processes against that broker.
+# Launch local Python data vault/coordinator processes against that broker.
 uv run python scripts/fault_demo.py --output reports/faults
 ```
 
 The fault harness verifies a healthy control, duplicate submissions, stale replies,
-a slow hospital, a disconnect/reconnect and an abrupt coordinator kill while collecting.
+a slow data vault, a disconnect/reconnect and an abrupt coordinator kill while collecting.
 It asserts three committed rounds, recovery of participation and identical final model
 hashes for healthy/duplicate/stale runs. Every scenario uses fresh state. Logs and databases
 stay under a timestamped `runtime/faults-*` directory; portable evidence is written to
@@ -111,15 +135,15 @@ stay under a timestamped `runtime/faults-*` directory; portable evidence is writ
 For a manual Compose fault run, begin with fresh coordinator state as above, then:
 
 ```sh
-HOSPITAL3_FAULT=slow docker compose up -d
+VAULT3_FAULT=slow docker compose up -d
 # Other values: disconnect, duplicate, stale. Default: none.
 # During a collecting round, simulate coordinator restart:
 docker compose restart coordinator
 ```
 
 `restart` is graceful; the automated harness also verifies an abrupt process kill.
-Slow/disconnect faults affect hospital3's first round and delay it beyond the deadline.
-The other two sites can commit that round; the reconnected hospital can join later work.
+Slow/disconnect faults affect vault3's first round and delay it beyond the deadline.
+The other two sites can commit that round; the reconnected data vault can join later work.
 
 ## Benchmarks and report
 
@@ -164,6 +188,6 @@ Do not remove `reports/` if you want to preserve measured benchmark evidence.
 
 TLS protects transport; the coordinator still sees plaintext updates. The core includes
 no differential privacy, secure aggregation, homomorphic encryption or SCAFFOLD. It assumes
-one coordinator writer and trusted hospital training code. It does not defend against
+one coordinator writer and trusted data vault training code. It does not defend against
 poisoning, inference attacks, a compromised host/CA or hostile tracking users. Private
 keys are not committed. Production deployment and clinical applicability are out of scope.
