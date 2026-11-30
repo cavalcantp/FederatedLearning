@@ -8,7 +8,7 @@ from .config import SITES
 from .learning import STRATEGIES
 from .observability import Metrics, Tracker
 from .protocol import decode, topic
-from .state import RoundStore
+from .state import RoundPhase, RoundStore
 from .transport import MQTTTransport
 
 LOG = logging.getLogger(__name__)
@@ -30,26 +30,26 @@ def coordinator(config, args):
     if recovered:
         metrics.recoveries.inc()
         store.event("recovery")
-        LOG.info("recovered round=%s phase=%s", store.latest()["id"], store.latest()["phase"])
+        LOG.info("recovered round=%s phase=%s", store.latest().id, store.latest().phase)
     transport.start()
     try:
         while True:
             row = store.latest()
-            if row is None or (row["phase"] == "COMPLETED" and row["id"] < config.rounds):
+            if row is None or (row.phase == RoundPhase.COMPLETED and row.id < config.rounds):
                 store.start()
                 row = store.latest()
-            if row["phase"] == "FAILED":
+            if row.phase == RoundPhase.FAILED:
                 tracker.finish(False)
                 raise RuntimeError(
                     "round failed: minimum participation was not met; no automatic retry"
                 )
-            if row["phase"] in {"CREATED", "DISPATCHED"}:
+            if row.phase in {RoundPhase.CREATED, RoundPhase.DISPATCHED}:
                 store.dispatch()
-            if store.latest()["phase"] == "COLLECTING":
+            if store.latest().phase == RoundPhase.COLLECTING:
                 next_send = 0
-                while store.latest()["phase"] == "COLLECTING":
+                while store.latest().phase == RoundPhase.COLLECTING:
                     now = time.time()
-                    if now >= next_send and now < store.latest()["deadline"]:
+                    if now >= next_send and now < store.latest().deadline:
                         for site, command in store.commands().items():
                             try:
                                 transport.publish(topic(config, site, "commands"), command)
@@ -63,29 +63,27 @@ def coordinator(config, args):
                         received_topic, raw = incoming
                         outcome = store.accept(raw, received_topic)
                         metrics.messages.labels(outcome).inc()
-                        LOG.info("round=%s message=%s", store.latest()["id"], outcome)
+                        LOG.info("round=%s message=%s", store.latest().id, outcome)
                     store.aggregate()
                 row = store.latest()
-                count = store.count(row["id"])
+                count = store.count(row.id)
                 metrics.participants.set(count)
                 metrics.missing.set(3 - count)
                 if count < 3:
                     metrics.timed_out.inc(3 - count)
-                metrics.round_duration.observe(time.time() - row["started"])
-                metrics.rounds.labels("failed" if row["phase"] == "FAILED" else "completed").inc()
-                if row["phase"] == "FAILED":
+                metrics.round_duration.observe(time.time() - row.started)
+                metrics.rounds.labels(
+                    "failed" if row.phase == RoundPhase.FAILED else "completed"
+                ).inc()
+                if row.phase == RoundPhase.FAILED:
                     continue
             row = store.latest()
-            if row["phase"] == "AGGREGATED":
-                summaries = {}
-                for client, raw in store.db.execute(
-                    "SELECT client,body FROM updates WHERE round_id=?", (row["id"],)
-                ):
-                    summaries[client] = decode(raw)["payload"]["validation"]
-                tracker.checkpoint(row["id"], json.loads(row["output"]), summaries)
+            if row.phase == RoundPhase.AGGREGATED:
+                summaries = store.validation_summaries(row.id)
+                tracker.checkpoint(row.id, json.loads(row.output), summaries)
                 store.complete()
-                LOG.info("round=%s committed participants=%s", row["id"], store.count(row["id"]))
-            if row["id"] >= config.rounds:
+                LOG.info("round=%s committed participants=%s", row.id, store.count(row.id))
+            if row.id >= config.rounds:
                 break
         # Final global checkpoint is evaluated locally, not the pre-training round model.
         deadline, next_send = time.time() + config.timeout_seconds, 0
@@ -103,20 +101,13 @@ def coordinator(config, args):
                     else store.accept(raw, received_topic)
                 )
                 metrics.messages.labels(outcome).inc()
-            count = store.db.execute(
-                "SELECT COUNT(*) FROM evaluations WHERE round_id=?", (config.rounds,)
-            ).fetchone()[0]
+            count = store.evaluation_count(config.rounds)
             if count == 3:
                 break
-        summaries = {
-            site: decode(raw)["payload"]
-            for site, raw in store.db.execute(
-                "SELECT client,body FROM evaluations WHERE round_id=?", (config.rounds,)
-            )
-        }
+        summaries = store.evaluation_summaries(config.rounds)
         tracker.checkpoint(
             config.rounds,
-            json.loads(store.latest()["output"]),
+            json.loads(store.latest().output),
             {f"test_{site}": values for site, values in summaries.items()},
         )
         result = {
@@ -130,10 +121,8 @@ def coordinator(config, args):
             },
             "test_metrics": summaries,
             "missing_evaluation_sites": sorted(set(SITES) - summaries.keys()),
-            "rounds": [
-                dict(r) for r in store.db.execute("SELECT id,phase,deadline,started FROM rounds")
-            ],
-            "events": dict(store.db.execute("SELECT kind,COUNT(*) FROM events GROUP BY kind")),
+            "rounds": store.round_history(),
+            "events": store.event_counts(),
         }
         (Path(args.state).parent / "result.json").write_text(json.dumps(result, indent=2))
         tracker.finish()

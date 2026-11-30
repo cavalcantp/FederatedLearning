@@ -52,13 +52,15 @@ def test_coordinator_runs_and_resumes_without_reaggregation(tmp_path, monkeypatc
     runtime.coordinator(config, args)
     result = json.loads((tmp_path / "result.json").read_text())
     assert len(result["test_metrics"]) == 3
-    with RoundStore(args.state, config, FedAvg()).db as db:
-        checkpoint = db.execute("SELECT output FROM rounds WHERE id=2").fetchone()[0]
+    recovered = RoundStore(args.state, config, FedAvg())
+    checkpoint = recovered.latest().output
+    recovered.close()
     runtime.coordinator(config, args)
     result = json.loads((tmp_path / "result.json").read_text())
     assert result["events"]["recovery"] == 1
-    with RoundStore(args.state, config, FedAvg()).db as db:
-        assert db.execute("SELECT output FROM rounds WHERE id=2").fetchone()[0] == checkpoint
+    recovered = RoundStore(args.state, config, FedAvg())
+    assert recovered.latest().output == checkpoint
+    recovered.close()
 
 
 def test_coordinator_failed_state_is_explicit(tmp_path, monkeypatch):

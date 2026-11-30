@@ -1,9 +1,14 @@
-"""Transactional coordinator domain. Model and committed round share one SQLite row."""
+"""Transactional coordinator domain backed by typed SQLModel records."""
 
+from enum import StrEnum
 import json
 from pathlib import Path
-import sqlite3
 import time
+
+from sqlalchemy import Column, Enum as SqlEnum, UniqueConstraint, event, func, update
+from sqlalchemy.dialects.sqlite import insert
+from sqlmodel import Field, Session, SQLModel, create_engine, select
+
 from .config import SITES
 from .learning import Strategy, Update, initial_state, model_hash
 from .protocol import (
@@ -17,80 +22,143 @@ from .protocol import (
 )
 
 
+class RoundPhase(StrEnum):
+    CREATED = "CREATED"
+    DISPATCHED = "DISPATCHED"
+    COLLECTING = "COLLECTING"
+    AGGREGATED = "AGGREGATED"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+
+
+class ExperimentRecord(SQLModel, table=True):
+    __tablename__ = "experiment"
+
+    id: int = Field(default=1, primary_key=True)
+    config: str
+
+
+class RoundRecord(SQLModel, table=True):
+    __tablename__ = "rounds"
+
+    id: int = Field(primary_key=True)
+    phase: RoundPhase = Field(
+        sa_column=Column(SqlEnum(RoundPhase, native_enum=False), nullable=False)
+    )
+    input: str
+    output: str | None = None
+    deadline: float
+    started: float
+
+
+class UpdateRecord(SQLModel, table=True):
+    __tablename__ = "updates"
+    __table_args__ = (UniqueConstraint("message_id"),)
+
+    round_id: int = Field(primary_key=True)
+    client: str = Field(primary_key=True)
+    message_id: str
+    body: bytes
+
+
+class EvaluationRecord(SQLModel, table=True):
+    __tablename__ = "evaluations"
+
+    round_id: int = Field(primary_key=True)
+    client: str = Field(primary_key=True)
+    body: bytes
+
+
+class EventRecord(SQLModel, table=True):
+    __tablename__ = "events"
+
+    kind: str = Field(primary_key=True)
+    timestamp: float = Field(primary_key=True)
+
+
 class RoundStore:
     def __init__(self, path, config, strategy: Strategy):
         self.strategy = strategy
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.config = config
-        self.db = sqlite3.connect(path)
-        self.db.execute("PRAGMA journal_mode=WAL")
-        self.db.execute("PRAGMA synchronous=FULL")
-        self.db.executescript("""
-            CREATE TABLE IF NOT EXISTS experiment (id INTEGER PRIMARY KEY CHECK(id=1), config TEXT NOT NULL);
-            CREATE TABLE IF NOT EXISTS rounds (id INTEGER PRIMARY KEY, phase TEXT NOT NULL,
-                input TEXT NOT NULL, output TEXT, deadline REAL NOT NULL, started REAL NOT NULL);
-            CREATE TABLE IF NOT EXISTS updates (round_id INTEGER NOT NULL, client TEXT NOT NULL,
-                message_id TEXT NOT NULL UNIQUE, body BLOB NOT NULL, PRIMARY KEY(round_id,client));
-            CREATE TABLE IF NOT EXISTS evaluations (round_id INTEGER NOT NULL, client TEXT NOT NULL,
-                body BLOB NOT NULL, PRIMARY KEY(round_id,client));
-            CREATE TABLE IF NOT EXISTS events (kind TEXT NOT NULL, timestamp REAL NOT NULL);
-        """)
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self._engine = create_engine(f"sqlite:///{path}")
+
+        @event.listens_for(self._engine, "connect")
+        def configure_sqlite(dbapi_connection, _connection_record):
+            cursor = dbapi_connection.cursor()
+            cursor.execute("PRAGMA journal_mode=WAL")
+            cursor.execute("PRAGMA synchronous=FULL")
+            cursor.close()
+
+        SQLModel.metadata.create_all(self._engine)
         encoded = canonical(config.to_dict()).decode()
-        row = self.db.execute("SELECT config FROM experiment WHERE id=1").fetchone()
-        if row and row[0] != encoded:
-            raise ValueError("state belongs to a different configuration; use a new database")
-        with self.db:
-            self.db.execute("INSERT OR IGNORE INTO experiment VALUES(1,?)", (encoded,))
+        with Session(self._engine) as session:
+            existing = session.get(ExperimentRecord, 1)
+            if existing and existing.config != encoded:
+                raise ValueError("state belongs to a different configuration; use a new database")
+            if existing is None:
+                session.add(ExperimentRecord(config=encoded))
+                session.commit()
 
     def event(self, kind):
-        with self.db:
-            self.db.execute("INSERT INTO events VALUES(?,?)", (kind, time.time()))
+        with Session(self._engine) as session:
+            session.add(EventRecord(kind=kind, timestamp=time.time()))
+            session.commit()
         return kind
 
     def latest(self):
-        self.db.row_factory = sqlite3.Row
-        return self.db.execute("SELECT * FROM rounds ORDER BY id DESC LIMIT 1").fetchone()
+        with Session(self._engine) as session:
+            return session.exec(select(RoundRecord).order_by(RoundRecord.id.desc())).first()
 
     def start(self, now=None):
         now = time.time() if now is None else now
-        previous = self.latest()
-        if previous and previous["phase"] != "COMPLETED":
-            raise ValueError("previous round is not complete")
-        round_id = previous["id"] + 1 if previous else 1
-        if round_id > self.config.rounds:
-            raise ValueError("experiment is complete")
-        state = (
-            json.loads(previous["output"])
-            if previous
-            else pack_tensors(initial_state(self.config.seed))
-        )
-        with self.db:
-            self.db.execute(
-                "INSERT INTO rounds VALUES(?, 'CREATED', ?, NULL, ?, ?)",
-                (round_id, canonical(state).decode(), now + self.config.timeout_seconds, now),
+        with Session(self._engine) as session, session.begin():
+            previous = session.exec(select(RoundRecord).order_by(RoundRecord.id.desc())).first()
+            if previous and previous.phase != RoundPhase.COMPLETED:
+                raise ValueError("previous round is not complete")
+            round_id = previous.id + 1 if previous else 1
+            if round_id > self.config.rounds:
+                raise ValueError("experiment is complete")
+            state = (
+                json.loads(previous.output)
+                if previous
+                else pack_tensors(initial_state(self.config.seed))
+            )
+            session.add(
+                RoundRecord(
+                    id=round_id,
+                    phase=RoundPhase.CREATED,
+                    input=canonical(state).decode(),
+                    deadline=now + self.config.timeout_seconds,
+                    started=now,
+                )
             )
         return round_id
 
     def dispatch(self):
         row = self.latest()
-        with self.db:
-            self.db.execute(
-                "UPDATE rounds SET phase='DISPATCHED' WHERE id=? AND phase='CREATED'", (row["id"],)
+        with Session(self._engine) as session, session.begin():
+            session.exec(
+                update(RoundRecord)
+                .where(RoundRecord.id == row.id, RoundRecord.phase == RoundPhase.CREATED)
+                .values(phase=RoundPhase.DISPATCHED)
             )
-        with self.db:
-            self.db.execute(
-                "UPDATE rounds SET phase='COLLECTING' WHERE id=? AND phase='DISPATCHED'",
-                (row["id"],),
+        with Session(self._engine) as session, session.begin():
+            session.exec(
+                update(RoundRecord)
+                .where(RoundRecord.id == row.id, RoundRecord.phase == RoundPhase.DISPATCHED)
+                .values(phase=RoundPhase.COLLECTING)
             )
 
     def commands(self):
         row = self.latest()
-        kind = "evaluate" if row["phase"] in {"AGGREGATED", "COMPLETED"} else "train"
-        state = unpack_tensors(json.loads(row["output"] if kind == "evaluate" else row["input"]))
+        kind = "evaluate" if row.phase in {RoundPhase.AGGREGATED, RoundPhase.COMPLETED} else "train"
+        state = unpack_tensors(json.loads(row.output if kind == "evaluate" else row.input))
         return {
             site: envelope(
                 self.config,
-                row["id"],
+                row.id,
                 site,
                 model_hash(state),
                 kind,
@@ -112,14 +180,14 @@ class RoundStore:
                 raise ValueError("wrong experiment/config")
             if (
                 not row
-                or message["round_id"] != row["id"]
-                or row["phase"] != "COLLECTING"
-                or now > row["deadline"]
+                or message["round_id"] != row.id
+                or row.phase != RoundPhase.COLLECTING
+                or now > row.deadline
             ):
                 return self.event("stale")
             if message["payload_type"] != "update":
                 raise ValueError("wrong payload type")
-            if message["model_hash"] != model_hash(unpack_tensors(json.loads(row["input"]))):
+            if message["model_hash"] != model_hash(unpack_tensors(json.loads(row.input))):
                 raise ValueError("wrong model")
             payload = message["payload"]
             if set(payload) != {
@@ -150,38 +218,55 @@ class RoundStore:
             ):
                 raise ValueError("invalid duration")
             validate_metrics(payload["validation"])
-            with self.db:
-                cursor = self.db.execute(
-                    "INSERT OR IGNORE INTO updates VALUES(?,?,?,?)",
-                    (row["id"], message["client_id"], message["message_id"], raw),
+            statement = (
+                insert(UpdateRecord)
+                .values(
+                    round_id=row.id,
+                    client=message["client_id"],
+                    message_id=message["message_id"],
+                    body=raw,
                 )
-            return self.event("accepted" if cursor.rowcount else "duplicate")
+                .on_conflict_do_nothing()
+            )
+            with Session(self._engine) as session, session.begin():
+                result = session.exec(statement)
+            return self.event("accepted" if result.rowcount else "duplicate")
         except (ValueError, KeyError, TypeError):
             return self.event("invalid")
 
     def count(self, round_id):
-        return self.db.execute(
-            "SELECT COUNT(*) FROM updates WHERE round_id=?", (round_id,)
-        ).fetchone()[0]
+        with Session(self._engine) as session:
+            statement = select(func.count()).select_from(UpdateRecord).where(
+                UpdateRecord.round_id == round_id
+            )
+            return session.exec(statement).one()
 
     def aggregate(self, now=None):
         now = time.time() if now is None else now
         row = self.latest()
-        if row["phase"] != "COLLECTING":
-            return row["phase"]
-        count = self.count(row["id"])
-        if count < len(SITES) and now < row["deadline"]:
-            return "COLLECTING"
+        if row.phase != RoundPhase.COLLECTING:
+            return row.phase
+        count = self.count(row.id)
+        if count < len(SITES) and now < row.deadline:
+            return RoundPhase.COLLECTING
         if count < self.config.min_clients:
-            with self.db:
-                self.db.execute("UPDATE rounds SET phase='FAILED' WHERE id=?", (row["id"],))
-            return "FAILED"
-        state = unpack_tensors(json.loads(row["input"]))
+            with Session(self._engine) as session, session.begin():
+                session.exec(
+                    update(RoundRecord)
+                    .where(RoundRecord.id == row.id, RoundRecord.phase == RoundPhase.COLLECTING)
+                    .values(phase=RoundPhase.FAILED)
+                )
+            return RoundPhase.FAILED
+        state = unpack_tensors(json.loads(row.input))
         updates = []
-        for (raw,) in self.db.execute(
-            "SELECT body FROM updates WHERE round_id=? ORDER BY client", (row["id"],)
-        ):
-            payload = decode(raw)["payload"]
+        with Session(self._engine) as session:
+            records = session.exec(
+                select(UpdateRecord)
+                .where(UpdateRecord.round_id == row.id)
+                .order_by(UpdateRecord.client)
+            ).all()
+        for record in records:
+            payload = decode(record.body)["payload"]
             updates.append(
                 Update(
                     unpack_tensors(payload["tensors"]),
@@ -191,20 +276,24 @@ class RoundStore:
                 )
             )
         output = self.strategy.aggregate(state, updates, self.config)
-        # A crash before commit rolls back BOTH checkpoint and transition; after commit
-        # recovery sees AGGREGATED and cannot apply this round again.
-        with self.db:
-            self.db.execute(
-                "UPDATE rounds SET phase='AGGREGATED', output=? WHERE id=? AND phase='COLLECTING'",
-                (canonical(pack_tensors(output)).decode(), row["id"]),
+        with Session(self._engine) as session, session.begin():
+            session.exec(
+                update(RoundRecord)
+                .where(RoundRecord.id == row.id, RoundRecord.phase == RoundPhase.COLLECTING)
+                .values(
+                    phase=RoundPhase.AGGREGATED,
+                    output=canonical(pack_tensors(output)).decode(),
+                )
             )
-        return "AGGREGATED"
+        return RoundPhase.AGGREGATED
 
     def complete(self):
-        with self.db:
-            self.db.execute(
-                "UPDATE rounds SET phase='COMPLETED' WHERE id=? AND phase='AGGREGATED'",
-                (self.latest()["id"],),
+        row = self.latest()
+        with Session(self._engine) as session, session.begin():
+            session.exec(
+                update(RoundRecord)
+                .where(RoundRecord.id == row.id, RoundRecord.phase == RoundPhase.AGGREGATED)
+                .values(phase=RoundPhase.COMPLETED)
             )
 
     def accept_evaluation(self, raw, received_topic):
@@ -212,38 +301,76 @@ class RoundStore:
             message = decode(raw)
             bind_topic(message, received_topic, "metrics")
             row = self.latest()
-            if not row or row["phase"] not in {"AGGREGATED", "COMPLETED"}:
+            if not row or row.phase not in {RoundPhase.AGGREGATED, RoundPhase.COMPLETED}:
                 raise ValueError("no committed model")
             expected = (
                 self.config.experiment_id,
                 self.config.digest,
-                row["id"],
-                model_hash(unpack_tensors(json.loads(row["output"]))),
+                row.id,
+                model_hash(unpack_tensors(json.loads(row.output))),
                 "metrics",
             )
-            if (
-                tuple(
-                    message[k]
-                    for k in (
-                        "experiment_id",
-                        "config_id",
-                        "round_id",
-                        "model_hash",
-                        "payload_type",
-                    )
+            if tuple(
+                message[key]
+                for key in (
+                    "experiment_id",
+                    "config_id",
+                    "round_id",
+                    "model_hash",
+                    "payload_type",
                 )
-                != expected
-            ):
+            ) != expected:
                 raise ValueError("wrong evaluation context")
             validate_metrics(message["payload"])
-            with self.db:
-                cursor = self.db.execute(
-                    "INSERT OR IGNORE INTO evaluations VALUES(?,?,?)",
-                    (row["id"], message["client_id"], raw),
-                )
-            return self.event("accepted" if cursor.rowcount else "duplicate")
+            statement = (
+                insert(EvaluationRecord)
+                .values(round_id=row.id, client=message["client_id"], body=raw)
+                .on_conflict_do_nothing()
+            )
+            with Session(self._engine) as session, session.begin():
+                result = session.exec(statement)
+            return self.event("accepted" if result.rowcount else "duplicate")
         except (ValueError, TypeError, KeyError):
             return self.event("invalid")
 
+    def validation_summaries(self, round_id):
+        with Session(self._engine) as session:
+            records = session.exec(
+                select(UpdateRecord).where(UpdateRecord.round_id == round_id)
+            ).all()
+        return {record.client: decode(record.body)["payload"]["validation"] for record in records}
+
+    def evaluation_summaries(self, round_id):
+        with Session(self._engine) as session:
+            records = session.exec(
+                select(EvaluationRecord).where(EvaluationRecord.round_id == round_id)
+            ).all()
+        return {record.client: decode(record.body)["payload"] for record in records}
+
+    def evaluation_count(self, round_id):
+        with Session(self._engine) as session:
+            statement = select(func.count()).select_from(EvaluationRecord).where(
+                EvaluationRecord.round_id == round_id
+            )
+            return session.exec(statement).one()
+
+    def round_history(self):
+        with Session(self._engine) as session:
+            records = session.exec(select(RoundRecord).order_by(RoundRecord.id)).all()
+        return [
+            {
+                "id": record.id,
+                "phase": record.phase,
+                "deadline": record.deadline,
+                "started": record.started,
+            }
+            for record in records
+        ]
+
+    def event_counts(self):
+        with Session(self._engine) as session:
+            rows = session.exec(select(EventRecord.kind, func.count()).group_by(EventRecord.kind)).all()
+        return dict(rows)
+
     def close(self):
-        self.db.close()
+        self._engine.dispose()

@@ -1,5 +1,7 @@
 from dataclasses import replace
+import sqlite3
 import pytest
+from sqlalchemy.exc import IntegrityError
 from fedtoy.config import Config, SITES
 from fedtoy.data import generate
 from fedtoy.vault import DataVault
@@ -34,11 +36,11 @@ def test_recovery_and_exactly_one_commit(federation, tmp_path):
     assert recovered.accept(raw2, topic(config, SITES[1], "updates"), now=103) == "accepted"
     assert recovered.aggregate(now=105) == "COLLECTING"
     assert recovered.aggregate(now=111) == "AGGREGATED"
-    checkpoint = recovered.latest()["output"]
+    checkpoint = recovered.latest().output
     recovered.close()
     recovered = RoundStore(tmp_path / "state.db", config, FedAvg())
     assert recovered.aggregate(now=112) == "AGGREGATED"
-    assert recovered.latest()["output"] == checkpoint
+    assert recovered.latest().output == checkpoint
     assert recovered.accept(raw, topic(config, SITES[0], "updates"), now=112) == "stale"
     recovered.complete()
     recovered.start(now=120)
@@ -131,18 +133,20 @@ def test_tensor_schema_and_envelope_size(federation):
         vaults[SITES[1]].handle(store.commands()[SITES[0]], topic(config, SITES[0], "commands"))
 
 
-def test_checkpoint_transition_rolls_back_together(federation):
-    import sqlite3
-
+def test_checkpoint_transition_rolls_back_together(federation, tmp_path):
     config, store, vaults = federation
     for site in SITES:
         store.accept(reply(config, store, vaults, site), topic(config, site, "updates"), now=101)
-    store.db.execute("""CREATE TRIGGER abort_checkpoint BEFORE UPDATE OF output ON rounds
-                     BEGIN SELECT RAISE(ABORT, 'injected storage failure'); END""")
-    with pytest.raises(sqlite3.IntegrityError, match="injected"):
+    connection = sqlite3.connect(tmp_path / "state.db")
+    connection.execute("""CREATE TRIGGER abort_checkpoint BEFORE UPDATE OF output ON rounds
+                        BEGIN SELECT RAISE(ABORT, 'injected storage failure'); END""")
+    connection.commit()
+    with pytest.raises(IntegrityError, match="injected"):
         store.aggregate(now=102)
-    assert store.latest()["phase"] == "COLLECTING"
-    assert store.latest()["output"] is None
-    store.db.execute("DROP TRIGGER abort_checkpoint")
+    assert store.latest().phase == "COLLECTING"
+    assert store.latest().output is None
+    connection.execute("DROP TRIGGER abort_checkpoint")
+    connection.commit()
+    connection.close()
     assert store.aggregate(now=103) == "AGGREGATED"
-    assert store.latest()["output"] is not None
+    assert store.latest().output is not None
