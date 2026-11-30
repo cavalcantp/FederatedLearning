@@ -5,7 +5,7 @@ from pathlib import Path
 import sqlite3
 import time
 from .config import SITES
-from .learning import STRATEGIES, Update, initial_state, model_hash
+from .learning import Strategy, Update, initial_state, model_hash
 from .protocol import (
     bind_topic,
     canonical,
@@ -18,7 +18,8 @@ from .protocol import (
 
 
 class RoundStore:
-    def __init__(self, path, config):
+    def __init__(self, path, config, strategy: Strategy):
+        self.strategy = strategy
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         self.config = config
         self.db = sqlite3.connect(path)
@@ -189,7 +190,7 @@ class RoundStore:
                     payload["examples"],
                 )
             )
-        output = STRATEGIES[self.config.algorithm].aggregate(state, updates, self.config)
+        output = self.strategy.aggregate(state, updates, self.config)
         # A crash before commit rolls back BOTH checkpoint and transition; after commit
         # recovery sees AGGREGATED and cannot apply this round again.
         with self.db:

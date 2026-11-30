@@ -3,12 +3,13 @@
 from time import perf_counter
 from .config import SITES
 from .evaluation import evaluate
-from .learning import STRATEGIES, model_hash, round_seed
+from .learning import Strategy, model_hash, round_seed
 from .protocol import bind_topic, decode, envelope, pack_tensors, unpack_tensors
 
 
 class DataVault:
-    def __init__(self, site, config, splits):
+    def __init__(self, site, config, splits, strategy: Strategy):
+        self.strategy = strategy
         if site not in SITES:
             raise ValueError("unknown site")
         self.site, self.config, self.splits = site, config, splits
@@ -42,7 +43,7 @@ class DataVault:
         else:
             started = perf_counter()
             train = self.splits["train"]
-            update = STRATEGIES[self.config.algorithm].train(
+            update = self.strategy.train(
                 state,
                 train.x,
                 train.y,

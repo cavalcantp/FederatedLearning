@@ -72,41 +72,49 @@ class Strategy(Protocol):
     def aggregate(self, state: State, updates: list[Update], config) -> State: ...
 
 
+def average_updates(state: State, updates: list[Update]) -> State:
+    return weighted_average([u.tensors for u in updates], [u.samples for u in updates], state)
+
+
+def train_local_sgd(state, x, y, config, seed, *, proximal_mu=0.0):
+    net = model()
+    net.load_state_dict(state)
+    optimizer = torch.optim.SGD(net.parameters(), lr=config.learning_rate, momentum=0)
+    generator = torch.Generator().manual_seed(seed)
+    examples = 0
+    for _ in range(config.local_steps):
+        indices = torch.randperm(len(y), generator=generator)[: config.batch_size]
+        optimizer.zero_grad()
+        loss = nn.functional.binary_cross_entropy_with_logits(net(x[indices]).flatten(), y[indices])
+        if proximal_mu:
+            distance = sum(
+                (parameter - state[name].detach()).square().sum()
+                for name, parameter in net.named_parameters()
+            )
+            loss = loss + proximal_mu / 2 * distance
+        loss.backward()
+        optimizer.step()
+        examples += len(indices)
+    return Update(clone(net.state_dict()), len(y), config.local_steps, examples)
+
+
 class FedAvg:
     def train(self, state, x, y, config, seed):
-        net = model()
-        net.load_state_dict(state)
-        optimizer = torch.optim.SGD(net.parameters(), lr=config.learning_rate, momentum=0)
-        generator = torch.Generator().manual_seed(seed)
-        anchors = [p.detach().clone() for p in net.parameters()]
-        examples = 0
-        for _ in range(config.local_steps):
-            indices = torch.randperm(len(y), generator=generator)[: config.batch_size]
-            optimizer.zero_grad()
-            loss = nn.functional.binary_cross_entropy_with_logits(
-                net(x[indices]).flatten(), y[indices]
-            )
-            loss = loss + self.penalty(net, anchors, config)
-            loss.backward()
-            optimizer.step()
-            examples += len(indices)
-        return Update(clone(net.state_dict()), len(y), config.local_steps, examples)
-
-    def penalty(self, net, anchors, config):
-        return 0.0
+        return train_local_sgd(state, x, y, config, seed)
 
     def aggregate(self, state, updates, config):
-        return weighted_average([u.tensors for u in updates], [u.samples for u in updates], state)
+        return average_updates(state, updates)
 
 
-class FedProx(FedAvg):
-    def penalty(self, net, anchors, config):
-        return (
-            config.mu / 2 * sum((p - a).square().sum() for p, a in zip(net.parameters(), anchors))
-        )
+class FedProx:
+    def train(self, state, x, y, config, seed):
+        return train_local_sgd(state, x, y, config, seed, proximal_mu=config.mu)
+
+    def aggregate(self, state, updates, config):
+        return average_updates(state, updates)
 
 
-class FedSGD(FedAvg):
+class FedSGD:
     def train(self, state, x, y, config, seed):
         net = model()
         net.load_state_dict(state)
@@ -124,7 +132,7 @@ class FedSGD(FedAvg):
         )
 
     def aggregate(self, state, updates, config):
-        gradients = super().aggregate(state, updates, config)
+        gradients = average_updates(state, updates)
         result = {key: state[key] - config.learning_rate * gradients[key] for key in state}
         validate(result, state)
         return result

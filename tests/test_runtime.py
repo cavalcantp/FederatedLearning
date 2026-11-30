@@ -5,6 +5,7 @@ import json
 from types import SimpleNamespace
 import pytest
 from fedtoy import runtime
+from fedtoy.learning import FedAvg
 from fedtoy.config import Config
 from fedtoy.data import generate, save
 from fedtoy.vault import DataVault
@@ -14,7 +15,9 @@ from fedtoy.state import RoundStore
 
 def test_coordinator_runs_and_resumes_without_reaggregation(tmp_path, monkeypatch):
     config = Config(rounds=2)
-    vaults = {site: DataVault(site, config, splits) for site, splits in generate(config).items()}
+    vaults = {
+        site: DataVault(site, config, splits, FedAvg()) for site, splits in generate(config).items()
+    }
 
     class InMemoryTransport:
         def __init__(self, *args):
@@ -49,18 +52,18 @@ def test_coordinator_runs_and_resumes_without_reaggregation(tmp_path, monkeypatc
     runtime.coordinator(config, args)
     result = json.loads((tmp_path / "result.json").read_text())
     assert len(result["test_metrics"]) == 3
-    with RoundStore(args.state, config).db as db:
+    with RoundStore(args.state, config, FedAvg()).db as db:
         checkpoint = db.execute("SELECT output FROM rounds WHERE id=2").fetchone()[0]
     runtime.coordinator(config, args)
     result = json.loads((tmp_path / "result.json").read_text())
     assert result["events"]["recovery"] == 1
-    with RoundStore(args.state, config).db as db:
+    with RoundStore(args.state, config, FedAvg()).db as db:
         assert db.execute("SELECT output FROM rounds WHERE id=2").fetchone()[0] == checkpoint
 
 
 def test_coordinator_failed_state_is_explicit(tmp_path, monkeypatch):
     config = Config()
-    store = RoundStore(tmp_path / "state.db", config)
+    store = RoundStore(tmp_path / "state.db", config, FedAvg())
     store.start(now=1)
     store.dispatch()
     store.aggregate(now=100)
@@ -94,7 +97,7 @@ def test_coordinator_failed_state_is_explicit(tmp_path, monkeypatch):
 def test_vault_runtime_and_faults(tmp_path, monkeypatch, fault):
     config = Config(rounds=2)
     save(generate(config), tmp_path, config)
-    store = RoundStore(tmp_path / "state.db", config)
+    store = RoundStore(tmp_path / "state.db", config, FedAvg())
     store.start()
     store.dispatch()
     command = store.commands()["vault1"]

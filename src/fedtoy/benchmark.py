@@ -7,6 +7,7 @@ import platform
 import numpy as np
 import torch
 from .config import SITES
+from .learning import STRATEGIES
 from .provenance import code_revision, source_hash
 from .data import generate
 from .simulator import baseline, simulate
@@ -46,7 +47,9 @@ def benchmark(config, seeds, output):
             ]
             for name, variant in variants:
                 participants = SITES[:2] if name == "fedavg_two_sites" else SITES
-                _, result = simulate(variant, sites, participants)
+                _, result = simulate(
+                    variant, sites, participants, strategy=STRATEGIES[variant.algorithm]
+                )
                 rows.append({"method": name, "partition": partition, "seed": seed, **result})
     metadata = {
         "python": platform.python_version(),

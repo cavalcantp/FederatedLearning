@@ -28,7 +28,8 @@ The broker mounts only its own key. The CA private key stays outside all contain
 ## Components and patterns
 
 - `learning.py`: Strategy interface and FedSGD/FedAvg/FedProx implementations.
-  Explicit weighted aggregation is also the seam for future aggregation mechanisms.
+  FedAvg and FedProx share a local SGD function. All three use sample-weighted
+  averaging. FedSGD applies the averaged gradient to the global weights.
 - `data.py`, `evaluation.py`: offline generation, local loading and aggregate evaluation.
 - `vault.py`: local application service; deterministic training and bounded response cache.
 - `protocol.py`: bounded JSON envelope, tensors, context and topic validation.
@@ -39,8 +40,9 @@ The broker mounts only its own key. The CA private key stays outside all contain
 - `observability.py`: Prometheus and MLflow adapters; no raw records are logged.
 - `simulator.py`, `benchmark.py`: reproducible offline experiments and reporting.
 
-Interfaces are introduced at the algorithm and transport boundaries. There is no
-generic dependency-injection framework or factory hierarchy for this small example.
+Interfaces are introduced at the algorithm and transport boundaries. Each runtime
+selects the configured strategy at startup and passes it to the vault or round store.
+The simulation CLI and benchmark pass the chosen strategy to the simulator.
 
 ## Message lifecycle
 

@@ -1,3 +1,5 @@
+from unittest.mock import Mock
+from fedtoy.learning import FedAvg
 from fedtoy.config import Config
 from fedtoy.simulator import simulate, baseline
 from fedtoy.data import generate
@@ -6,8 +8,11 @@ import torch
 
 def test_simulator_reproducible_and_baselines():
     config = Config(rounds=2)
-    a, first = simulate(config)
-    b, second = simulate(config)
+    strategy = Mock(wraps=FedAvg())
+    a, first = simulate(config, strategy=strategy)
+    assert strategy.train.call_count == 6
+    assert strategy.aggregate.call_count == 2
+    b, second = simulate(config, strategy=FedAvg())
     assert all(torch.equal(a[k], b[k]) for k in a)
     assert first["sites"] == second["sites"]
     assert first["optimizer_steps"] == 30

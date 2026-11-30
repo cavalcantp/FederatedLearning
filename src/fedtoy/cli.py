@@ -46,10 +46,11 @@ def main():
 
         save(generate(config), args.data, config)
     elif args.command == "simulate":
+        from .learning import STRATEGIES
         from .simulator import simulate
         from .protocol import pack_tensors
 
-        state, result = simulate(config)
+        state, result = simulate(config, strategy=STRATEGIES[config.algorithm])
         directory = Path(args.output)
         directory.mkdir(parents=True, exist_ok=True)
         (directory / "result.json").write_text(json.dumps(result, indent=2))

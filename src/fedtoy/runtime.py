@@ -5,6 +5,7 @@ import logging
 from pathlib import Path
 import time
 from .config import SITES
+from .learning import STRATEGIES
 from .observability import Metrics, Tracker
 from .protocol import decode, topic
 from .state import RoundStore
@@ -15,7 +16,7 @@ LOG = logging.getLogger(__name__)
 
 def coordinator(config, args):
     metrics = Metrics(args.metrics_port)
-    store = RoundStore(args.state, config)
+    store = RoundStore(args.state, config, STRATEGIES[config.algorithm])
     tracker = Tracker(config, args.tracking_uri, Path(args.state).parent)
     transport = MQTTTransport(
         "coordinator",
@@ -149,7 +150,9 @@ def vault(config, args):
     from .data import load_site
     from .vault import DataVault
 
-    worker = DataVault(args.site, config, load_site(args.data, config))
+    worker = DataVault(
+        args.site, config, load_site(args.data, config), STRATEGIES[config.algorithm]
+    )
     metrics = Metrics(args.metrics_port)
     transport = MQTTTransport(
         args.site, args.host, args.port, args.certs, [topic(config, args.site, "commands")], metrics

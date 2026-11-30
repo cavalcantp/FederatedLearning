@@ -6,16 +6,15 @@ import torch
 from .config import SITES
 from .data import Split, generate
 from .evaluation import evaluate, summarize
-from .learning import STRATEGIES, initial_state, round_seed, model_hash
+from .learning import Strategy, train_local_sgd, initial_state, round_seed, model_hash
 from .protocol import envelope, pack_tensors
 
 
-def simulate(config, sites=None, participants=SITES):
+def simulate(config, sites=None, participants=SITES, *, strategy: Strategy):
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     sites = sites or generate(config)
     state = initial_state(config.seed)
-    strategy = STRATEGIES[config.algorithm]
     started = perf_counter()
     steps = examples = payload_bytes = 0
     history = []
@@ -98,7 +97,7 @@ def baseline(config, sites, centralized=False):
     for index, (site, splits) in enumerate(sites.items()):
         if not centralized or state is None:
             train = pooled if centralized else splits["train"]
-            update = STRATEGIES["fedavg"].train(
+            update = train_local_sgd(
                 initial_state(config.seed),
                 train.x,
                 train.y,

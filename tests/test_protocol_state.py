@@ -4,15 +4,15 @@ from fedtoy.config import Config, SITES
 from fedtoy.data import generate
 from fedtoy.vault import DataVault
 from fedtoy.protocol import canonical, decode, pack_tensors, unpack_tensors, topic, MAX_BYTES
-from fedtoy.learning import initial_state
+from fedtoy.learning import FedAvg, initial_state
 from fedtoy.state import RoundStore
 
 
 @pytest.fixture
 def federation(tmp_path):
     config = Config(rounds=2, timeout_seconds=10)
-    store = RoundStore(tmp_path / "state.db", config)
-    vaults = {s: DataVault(s, config, splits) for s, splits in generate(config).items()}
+    store = RoundStore(tmp_path / "state.db", config, FedAvg())
+    vaults = {s: DataVault(s, config, splits, FedAvg()) for s, splits in generate(config).items()}
     store.start(now=100)
     store.dispatch()
     yield config, store, vaults
@@ -28,7 +28,7 @@ def test_recovery_and_exactly_one_commit(federation, tmp_path):
     raw = reply(config, store, vaults, SITES[0])
     assert store.accept(raw, topic(config, SITES[0], "updates"), now=101) == "accepted"
     assert store.accept(raw, topic(config, SITES[0], "updates"), now=102) == "duplicate"
-    recovered = RoundStore(tmp_path / "state.db", config)
+    recovered = RoundStore(tmp_path / "state.db", config, FedAvg())
     assert recovered.count(1) == 1
     raw2 = reply(config, recovered, vaults, SITES[1])
     assert recovered.accept(raw2, topic(config, SITES[1], "updates"), now=103) == "accepted"
@@ -36,7 +36,7 @@ def test_recovery_and_exactly_one_commit(federation, tmp_path):
     assert recovered.aggregate(now=111) == "AGGREGATED"
     checkpoint = recovered.latest()["output"]
     recovered.close()
-    recovered = RoundStore(tmp_path / "state.db", config)
+    recovered = RoundStore(tmp_path / "state.db", config, FedAvg())
     assert recovered.aggregate(now=112) == "AGGREGATED"
     assert recovered.latest()["output"] == checkpoint
     assert recovered.accept(raw, topic(config, SITES[0], "updates"), now=112) == "stale"
@@ -56,7 +56,7 @@ def test_timeout_failure_and_configuration_binding(federation, tmp_path):
     with pytest.raises(ValueError, match="not complete"):
         store.start(now=112)
     with pytest.raises(ValueError, match="different configuration"):
-        RoundStore(tmp_path / "state.db", replace(config, seed=8))
+        RoundStore(tmp_path / "state.db", replace(config, seed=8), FedAvg())
 
 
 @pytest.mark.parametrize(
