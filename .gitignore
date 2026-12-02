@@ -17,3 +17,7 @@ mlruns/
 # Generated state preserved during the Data Vault naming migration.
 data-before-vaults-*/
 certs-before-vaults-*/
+
+# Local planning documents
+/IMPLEMENTATION_PLAN.md
+/docs/IMPLEMENTATION_CHECKLIST.md
