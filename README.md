@@ -7,6 +7,14 @@ SQLite makes coordinator recovery durable. MLflow records checkpoints and site s
 and Prometheus exposes operational metrics. This is educational software using synthetic
 data, not a reproduction of CERN CAFEIN or a system for clinical use.
 
+## Acknowledgment
+
+Fedtoy is an independent educational implementation inspired by the TRUSTroke
+federated-learning architecture. It demonstrates local training and model aggregation
+over MQTT in a simplified deployment. The architecture is described by Diogo Reis
+Santos et al. in [*A Secure and Trustworthy Federated Learning Platform as a Service Model for Stroke Management in European Clinical Centers*](https://doi.org/10.1109/ACCESS.2025.3641035)
+(IEEE Access, 2025).
+
 ## Quick start: simulator
 
 Prerequisites: Python 3.12, [uv](https://docs.astral.sh/uv/getting-started/installation/),
