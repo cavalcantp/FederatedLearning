@@ -1,11 +1,20 @@
 """Offline synthetic generator. Never imported by the network coordinator."""
 
 from dataclasses import dataclass
-import json
 from pathlib import Path
+from typing import Literal
+
+from pydantic import Field
 import numpy as np
 import torch
-from .config import Config, SITES
+from .config import Config, SITES, StrictModel
+
+
+class DatasetManifest(StrictModel):
+    seed: int = Field(ge=0)
+    partition: Literal["iid", "label_skew", "feature_skew"]
+    samples_per_site: int = Field(ge=30)
+    preprocessing: Literal["clip[-5,5]/5"] = "clip[-5,5]/5"
 
 
 @dataclass
@@ -66,24 +75,20 @@ def save(sites, root, config):
         for name, split in splits.items():
             np.savez(directory / f"{name}.npz", x=split.x.numpy(), y=split.y.numpy(), ids=split.ids)
         (directory / "manifest.json").write_text(
-            json.dumps(
-                {
-                    "seed": config.seed,
-                    "partition": config.partition,
-                    "samples_per_site": config.samples_per_site,
-                    "preprocessing": "clip[-5,5]/5",
-                },
-                indent=2,
-            )
+            DatasetManifest(
+                seed=config.seed,
+                partition=config.partition,
+                samples_per_site=config.samples_per_site,
+            ).model_dump_json(indent=2)
         )
 
 
 def load_site(directory, config=None):
     directory = Path(directory)
     if config is not None:
-        manifest = json.loads((directory / "manifest.json").read_text())
+        manifest = DatasetManifest.model_validate_json((directory / "manifest.json").read_bytes())
         for key in ("seed", "partition", "samples_per_site"):
-            if manifest[key] != getattr(config, key):
+            if getattr(manifest, key) != getattr(config, key):
                 raise ValueError(f"dataset/config mismatch: {key}")
     result = {}
     for name in ("train", "validation", "test"):

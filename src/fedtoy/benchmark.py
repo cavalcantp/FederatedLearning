@@ -1,6 +1,5 @@
 """Reproducible offline benchmarks, raw outputs, plots and an evidence-based report."""
 
-from dataclasses import replace
 import json
 from pathlib import Path
 import platform
@@ -19,7 +18,7 @@ def benchmark(config, seeds, output):
     rows = []
     for partition in ("iid", "label_skew", "feature_skew"):
         for seed in seeds:
-            current = replace(config, partition=partition, seed=seed)
+            current = config.with_updates(partition=partition, seed=seed)
             sites = generate(current)
             for name, centralized in (("local_only", False), ("centralized", True)):
                 rows.append(
@@ -31,19 +30,18 @@ def benchmark(config, seeds, output):
                     }
                 )
             variants = [
-                ("fedsgd", replace(current, algorithm="fedsgd")),
-                ("fedavg", replace(current, algorithm="fedavg")),
-                ("fedprox", replace(current, algorithm="fedprox")),
+                ("fedsgd", current.with_updates(algorithm="fedsgd")),
+                ("fedavg", current.with_updates(algorithm="fedavg")),
+                ("fedprox", current.with_updates(algorithm="fedprox")),
                 (
                     "fedavg_one_step_equal_compute",
-                    replace(
-                        current,
+                    current.with_updates(
                         algorithm="fedavg",
                         local_steps=1,
                         rounds=current.rounds * current.local_steps,
                     ),
                 ),
-                ("fedavg_two_sites", replace(current, algorithm="fedavg")),
+                ("fedavg_two_sites", current.with_updates(algorithm="fedavg")),
             ]
             for name, variant in variants:
                 participants = SITES[:2] if name == "fedavg_two_sites" else SITES

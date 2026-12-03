@@ -1,4 +1,3 @@
-from dataclasses import replace
 import numpy as np
 import pytest
 import torch
@@ -44,7 +43,7 @@ def test_zero_prox_and_reproducibility():
         b = STRATEGIES[algorithm].train(state, train.x, train.y, config, 12)
         for key in state:
             assert torch.equal(a.tensors[key], b.tensors[key])
-    prox = STRATEGIES["fedprox"].train(state, train.x, train.y, replace(config, mu=10), 12)
+    prox = STRATEGIES["fedprox"].train(state, train.x, train.y, config.with_updates(mu=10), 12)
     assert any(not torch.equal(a.tensors[k], prox.tensors[k]) for k in state)
 
 
@@ -62,7 +61,7 @@ def test_data_disjoint_reproducible_and_roundtrip(partition, tmp_path):
             assert torch.equal(split.x, loaded[name].x)
             assert split.x.abs().max() <= 1
     with pytest.raises(ValueError, match="mismatch"):
-        load_site(tmp_path / "vault1", replace(config, seed=100))
+        load_site(tmp_path / "vault1", config.with_updates(seed=100))
 
 
 def test_aggregation_rejects_bad_inputs():

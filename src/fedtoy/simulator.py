@@ -1,6 +1,5 @@
 """Offline execution adapter, intentionally allowed to access all synthetic sites."""
 
-from dataclasses import replace
 from time import perf_counter
 import torch
 from .config import SITES
@@ -83,7 +82,7 @@ def baseline(config, sites, centralized=False):
     started = perf_counter()
     metrics = {}
     # Same number of minibatch steps per training trajectory as FedAvg.
-    training_config = replace(config, local_steps=config.rounds * config.local_steps)
+    training_config = config.with_updates(local_steps=config.rounds * config.local_steps)
     steps = examples = 0
     pooled = None
     if centralized:

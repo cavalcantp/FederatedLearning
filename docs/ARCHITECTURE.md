@@ -89,6 +89,17 @@ large models would need authenticated artifact transfer and integrity checking. 
 metrics distinguish application bytes from protocol/TLS traffic. Validation metrics
 accompany the input model for each round; final test metrics use the final global model.
 
+Configuration, dataset manifests, and MQTT envelopes/payloads use strict Pydantic
+models: unknown fields, numeric strings, booleans in numeric fields, and nonfinite
+numbers are rejected. `Config` is immutable; use `config.with_updates(...)` to create
+validated variants. Internal tensor containers remain dataclasses and database records
+remain SQLModel models.
+
+The JSON decoder still rejects duplicate keys before model validation. Canonical
+sorted-key encoding remains explicit so wire bytes, payload sizes, and existing
+configuration hashes stay compatible (including integer versus float spelling).
+Tensor shape/dtype checks and round/topic/config binding remain application logic.
+
 ## Reproducibility and datasets
 
 All sites draw from a single seeded generator with unique record IDs and independently

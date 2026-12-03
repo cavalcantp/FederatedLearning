@@ -2,7 +2,6 @@
 """Run real MQTT application processes against the Compose broker; save fault evidence."""
 
 import argparse
-from dataclasses import replace
 import json
 from pathlib import Path
 import sqlite3
@@ -29,7 +28,7 @@ def wait_until(predicate, seconds=30):
 def run(scenario, root):
     directory = root / scenario
     directory.mkdir(parents=True, exist_ok=False)
-    config = replace(Config(), experiment_id=f"fault-{scenario}", rounds=3, timeout_seconds=5)
+    config = Config(experiment_id=f"fault-{scenario}", rounds=3, timeout_seconds=5)
     (directory / "config.json").write_text(json.dumps(config.to_dict()))
     save(generate(config), directory / "data", config)
     processes, files = [], []

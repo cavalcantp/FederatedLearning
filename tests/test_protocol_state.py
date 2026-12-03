@@ -1,4 +1,3 @@
-from dataclasses import replace
 import sqlite3
 import pytest
 from sqlalchemy.exc import IntegrityError
@@ -58,7 +57,7 @@ def test_timeout_failure_and_configuration_binding(federation, tmp_path):
     with pytest.raises(ValueError, match="not complete"):
         store.start(now=112)
     with pytest.raises(ValueError, match="different configuration"):
-        RoundStore(tmp_path / "state.db", replace(config, seed=8), FedAvg())
+        RoundStore(tmp_path / "state.db", config.with_updates(seed=8), FedAvg())
 
 
 @pytest.mark.parametrize(

@@ -190,15 +190,6 @@ class RoundStore:
             if message["model_hash"] != model_hash(unpack_tensors(json.loads(row.input))):
                 raise ValueError("wrong model")
             payload = message["payload"]
-            if set(payload) != {
-                "tensors",
-                "samples",
-                "steps",
-                "examples",
-                "train_seconds",
-                "validation",
-            }:
-                raise ValueError("invalid update fields")
             unpack_tensors(payload["tensors"])
             if (
                 payload["samples"] != int(self.config.samples_per_site * 0.6)
@@ -212,12 +203,6 @@ class RoundStore:
                 self.config.batch_size, payload["samples"]
             ):
                 raise ValueError("invalid example count")
-            if (
-                type(payload["train_seconds"]) not in (int, float)
-                or not 0 <= payload["train_seconds"] < 86400
-            ):
-                raise ValueError("invalid duration")
-            validate_metrics(payload["validation"])
             statement = (
                 insert(UpdateRecord)
                 .values(
@@ -236,8 +221,10 @@ class RoundStore:
 
     def count(self, round_id):
         with Session(self._engine) as session:
-            statement = select(func.count()).select_from(UpdateRecord).where(
-                UpdateRecord.round_id == round_id
+            statement = (
+                select(func.count())
+                .select_from(UpdateRecord)
+                .where(UpdateRecord.round_id == round_id)
             )
             return session.exec(statement).one()
 
@@ -310,16 +297,19 @@ class RoundStore:
                 model_hash(unpack_tensors(json.loads(row.output))),
                 "metrics",
             )
-            if tuple(
-                message[key]
-                for key in (
-                    "experiment_id",
-                    "config_id",
-                    "round_id",
-                    "model_hash",
-                    "payload_type",
+            if (
+                tuple(
+                    message[key]
+                    for key in (
+                        "experiment_id",
+                        "config_id",
+                        "round_id",
+                        "model_hash",
+                        "payload_type",
+                    )
                 )
-            ) != expected:
+                != expected
+            ):
                 raise ValueError("wrong evaluation context")
             validate_metrics(message["payload"])
             statement = (
@@ -349,8 +339,10 @@ class RoundStore:
 
     def evaluation_count(self, round_id):
         with Session(self._engine) as session:
-            statement = select(func.count()).select_from(EvaluationRecord).where(
-                EvaluationRecord.round_id == round_id
+            statement = (
+                select(func.count())
+                .select_from(EvaluationRecord)
+                .where(EvaluationRecord.round_id == round_id)
             )
             return session.exec(statement).one()
 
@@ -369,7 +361,9 @@ class RoundStore:
 
     def event_counts(self):
         with Session(self._engine) as session:
-            rows = session.exec(select(EventRecord.kind, func.count()).group_by(EventRecord.kind)).all()
+            rows = session.exec(
+                select(EventRecord.kind, func.count()).group_by(EventRecord.kind)
+            ).all()
         return dict(rows)
 
     def close(self):

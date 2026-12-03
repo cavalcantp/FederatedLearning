@@ -1,64 +1,50 @@
 """Validated, hashable experiment configuration shared by both execution adapters."""
 
-from dataclasses import asdict, dataclass
 import hashlib
 import json
-import math
 from pathlib import Path
-import re
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
 
 SITES = ("vault1", "vault2", "vault3")
+ExperimentId = Annotated[str, Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")]
+# Preserve integer versus float spelling in persisted configuration hashes.
+Number = int | float
 
 
-@dataclass(frozen=True)
-class Config:
-    experiment_id: str = "demo"
-    algorithm: str = "fedavg"
-    partition: str = "iid"
-    seed: int = 7
-    samples_per_site: int = 300
-    rounds: int = 5
-    local_steps: int = 5
-    batch_size: int = 32
-    learning_rate: float = 0.1
-    mu: float = 0.1
-    min_clients: int = 2
-    timeout_seconds: float = 15.0
+class StrictModel(BaseModel):
+    model_config = ConfigDict(strict=True, extra="forbid", allow_inf_nan=False)
 
-    def __post_init__(self):
-        if not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", self.experiment_id):
-            raise ValueError("invalid experiment ID")
-        if self.algorithm not in {"fedsgd", "fedavg", "fedprox"}:
-            raise ValueError("unknown algorithm")
-        if self.partition not in {"iid", "label_skew", "feature_skew"}:
-            raise ValueError("unknown partition")
-        for name in (
-            "seed",
-            "samples_per_site",
-            "rounds",
-            "local_steps",
-            "batch_size",
-            "min_clients",
-        ):
-            value = getattr(self, name)
-            if type(value) is not int or value < (0 if name == "seed" else 1):
-                raise ValueError(f"invalid {name}")
-        if self.samples_per_site < 30 or self.min_clients > 3:
-            raise ValueError("need >=30 examples and 1..3 participants")
-        for name in ("learning_rate", "mu", "timeout_seconds"):
-            value = getattr(self, name)
-            if not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
-                raise ValueError(f"invalid {name}")
-        if self.learning_rate == 0 or self.timeout_seconds == 0:
-            raise ValueError("learning rate and timeout must be positive")
+
+class Config(StrictModel):
+    model_config = ConfigDict(frozen=True, validate_default=True)
+
+    experiment_id: ExperimentId = "demo"
+    algorithm: Literal["fedsgd", "fedavg", "fedprox"] = "fedavg"
+    partition: Literal["iid", "label_skew", "feature_skew"] = "iid"
+    seed: int = Field(default=7, ge=0)
+    samples_per_site: int = Field(default=300, ge=30)
+    rounds: int = Field(default=5, ge=1)
+    local_steps: int = Field(default=5, ge=1)
+    batch_size: int = Field(default=32, ge=1)
+    learning_rate: Number = Field(default=0.1, gt=0)
+    mu: Number = Field(default=0.1, ge=0)
+    min_clients: int = Field(default=2, ge=1, le=3)
+    timeout_seconds: Number = Field(default=15.0, gt=0)
 
     def to_dict(self):
-        return asdict(self)
+        return self.model_dump()
+
+    def with_updates(self, **changes):
+        """Create a validated variant (model_copy(update=...) skips validation)."""
+        return type(self).model_validate({**self.model_dump(), **changes})
 
     @property
     def digest(self):
+        # Keep the original separators: existing datasets and checkpoints bind to this hash.
         return hashlib.sha256(json.dumps(self.to_dict(), sort_keys=True).encode()).hexdigest()
 
     @classmethod
     def read(cls, path):
-        return cls(**json.loads(Path(path).read_text()))
+        return cls.model_validate_json(Path(path).read_bytes())
