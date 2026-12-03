@@ -1,12 +1,16 @@
+from __future__ import annotations
+
 import argparse
 import json
 import logging
 from pathlib import Path
+
 import torch
-from .config import Config, SITES
+
+from .config import SITES, Config
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description="Synthetic federated learning laboratory")
     sub = parser.add_subparsers(dest="command", required=True)
     for command in ("generate", "simulate", "benchmark", "coordinator", "vault"):
@@ -47,8 +51,8 @@ def main():
         save(generate(config), args.data, config)
     elif args.command == "simulate":
         from .learning import STRATEGIES
-        from .simulator import simulate
         from .protocol import pack_tensors
+        from .simulator import simulate
 
         state, result = simulate(config, strategy=STRATEGIES[config.algorithm])
         directory = Path(args.output)

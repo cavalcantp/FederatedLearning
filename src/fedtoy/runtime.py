@@ -1,10 +1,14 @@
 """Long-running application orchestration; coordinator never loads site data."""
 
+from __future__ import annotations
+
 import json
 import logging
-from pathlib import Path
 import time
-from .config import SITES
+from argparse import Namespace
+from pathlib import Path
+
+from .config import SITES, Config
 from .learning import STRATEGIES
 from .observability import Metrics, Tracker
 from .protocol import decode, topic
@@ -14,7 +18,7 @@ from .transport import MQTTTransport
 LOG = logging.getLogger(__name__)
 
 
-def coordinator(config, args):
+def coordinator(config: Config, args: Namespace) -> None:
     metrics = Metrics(args.metrics_port)
     store = RoundStore(args.state, config, STRATEGIES[config.algorithm])
     tracker = Tracker(config, args.tracking_uri, Path(args.state).parent)
@@ -135,7 +139,7 @@ def coordinator(config, args):
         store.close()
 
 
-def vault(config, args):
+def vault(config: Config, args: Namespace) -> None:
     from .data import load_site
     from .vault import DataVault
 

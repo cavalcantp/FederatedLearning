@@ -33,6 +33,14 @@ markers = ["integration: requires a running TLS Mosquitto broker"]
 [tool.ruff]
 line-length = 100
 
+[tool.ruff.lint]
+extend-select = ["ANN"]
+# Dynamic JSON/report payloads use Any; concrete domain APIs remain annotated.
+ignore = ["ANN401"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ANN"]
+
 [tool.coverage.run]
 source = ["fedtoy"]
 

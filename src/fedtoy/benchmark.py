@@ -1,18 +1,23 @@
 """Reproducible offline benchmarks, raw outputs, plots and an evidence-based report."""
 
+from __future__ import annotations
+
 import json
-from pathlib import Path
 import platform
+from pathlib import Path
+from typing import Any
+
 import numpy as np
 import torch
-from .config import SITES
+
+from .config import SITES, Config
+from .data import generate
 from .learning import STRATEGIES
 from .provenance import code_revision, source_hash
-from .data import generate
 from .simulator import baseline, simulate
 
 
-def benchmark(config, seeds, output):
+def benchmark(config: Config, seeds: list[int], output: str | Path) -> list[dict[str, Any]]:
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -66,7 +71,7 @@ def benchmark(config, seeds, output):
     return rows
 
 
-def render_report(rows, metadata, output):
+def render_report(rows: list[dict[str, Any]], metadata: dict[str, Any], output: Path) -> None:
     import matplotlib
 
     matplotlib.use("Agg")
@@ -175,7 +180,7 @@ def render_report(rows, metadata, output):
     for partition in partitions:
         for site in SITES:
 
-            def average(method):
+            def average(method: str) -> np.floating:
                 values = [
                     r["sites"][site]["roc_auc"]
                     for r in rows

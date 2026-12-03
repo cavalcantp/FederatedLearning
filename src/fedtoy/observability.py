@@ -1,14 +1,20 @@
 """Bounded-label process metrics and an optional MLflow tracking adapter."""
 
+from __future__ import annotations
+
 import json
-from pathlib import Path
 import tempfile
-from .provenance import code_revision, source_hash
+from pathlib import Path
+
 from prometheus_client import CollectorRegistry, Counter, Gauge, Histogram, start_http_server
+
+from .config import Config
+from .protocol import TensorData
+from .provenance import code_revision, source_hash
 
 
 class Metrics:
-    def __init__(self, port=None):
+    def __init__(self, port: int | None = None) -> None:
         self.registry = CollectorRegistry()
         args = {"registry": self.registry}
         self.messages = Counter(
@@ -36,7 +42,7 @@ class Metrics:
 
 
 class Tracker:
-    def __init__(self, config, uri, directory):
+    def __init__(self, config: Config, uri: str | None, directory: str | Path) -> None:
         self.client = None
         if not uri:
             return
@@ -71,7 +77,12 @@ class Tracker:
         self.client.set_tag(self.run_id, "source_sha256", source_hash())
         self.client.set_tag(self.run_id, "preprocessing", "clip[-5,5]/5; no fitted statistics")
 
-    def checkpoint(self, round_id, tensors, summaries):
+    def checkpoint(
+        self,
+        round_id: int,
+        tensors: dict[str, TensorData],
+        summaries: dict[str, dict[str, float | int | None]],
+    ) -> None:
         if self.client is None:
             return
         for site, metrics in summaries.items():
@@ -83,6 +94,6 @@ class Tracker:
             path.write_text(json.dumps(tensors, allow_nan=False))
             self.client.log_artifact(self.run_id, str(path), "checkpoints")
 
-    def finish(self, success=True):
+    def finish(self, success: bool = True) -> None:
         if self.client:
             self.client.set_terminated(self.run_id, "FINISHED" if success else "FAILED")

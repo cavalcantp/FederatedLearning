@@ -1,21 +1,24 @@
 #!/usr/bin/env python3
 """Check final results, MLflow artifacts and live Prometheus targets; save evidence."""
 
+from __future__ import annotations
+
 import argparse
 import json
-from pathlib import Path
 import shutil
 import time
 import urllib.parse
 import urllib.request
+from pathlib import Path
+from typing import Any
 
 
-def get(url):
+def get(url: str) -> dict[str, Any]:
     with urllib.request.urlopen(url, timeout=10) as response:
         return json.load(response)
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--state-dir", default="runtime/coordinator")
     parser.add_argument("--output", default="reports/compose")

@@ -1,30 +1,39 @@
 """Pure learning strategies; no transport, persistence or tracking dependencies."""
 
-from dataclasses import dataclass
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from .config import Config
+
+
 import hashlib
+from dataclasses import dataclass
 from typing import Protocol
+
 import torch
 from torch import nn
 
 State = dict[str, torch.Tensor]
 
 
-def model(seed=0):
+def model(seed: int = 0) -> nn.Sequential:
     # fork_rng prevents model construction from perturbing callers' random streams.
     with torch.random.fork_rng():
         torch.manual_seed(seed)
         return nn.Sequential(nn.Linear(6, 12), nn.Tanh(), nn.Linear(12, 1))
 
 
-def initial_state(seed=0):
+def initial_state(seed: int = 0) -> State:
     return clone(model(seed).state_dict())
 
 
-def clone(state):
+def clone(state: State) -> State:
     return {key: value.detach().clone() for key, value in state.items()}
 
 
-def validate(state, reference):
+def validate(state: State, reference: State) -> None:
     if state.keys() != reference.keys():
         raise ValueError("tensor names differ")
     for key, value in state.items():
@@ -34,7 +43,7 @@ def validate(state, reference):
             raise ValueError("nonfinite tensor")
 
 
-def model_hash(state):
+def model_hash(state: State) -> str:
     digest = hashlib.sha256()
     for key in sorted(state):
         value = state[key].detach().cpu().contiguous()
@@ -44,7 +53,7 @@ def model_hash(state):
     return digest.hexdigest()
 
 
-def weighted_average(states, counts, reference):
+def weighted_average(states: list[State], counts: list[int], reference: State) -> State:
     if not states or len(states) != len(counts):
         raise ValueError("empty or mismatched aggregation")
     if any(type(n) is not int or n <= 0 for n in counts):
@@ -68,15 +77,25 @@ class Update:
 
 
 class Strategy(Protocol):
-    def train(self, state: State, x, y, config, seed: int) -> Update: ...
-    def aggregate(self, state: State, updates: list[Update], config) -> State: ...
+    def train(
+        self, state: State, x: torch.Tensor, y: torch.Tensor, config: Config, seed: int
+    ) -> Update: ...
+    def aggregate(self, state: State, updates: list[Update], config: Config) -> State: ...
 
 
 def average_updates(state: State, updates: list[Update]) -> State:
     return weighted_average([u.tensors for u in updates], [u.samples for u in updates], state)
 
 
-def train_local_sgd(state, x, y, config, seed, *, proximal_mu=0.0):
+def train_local_sgd(
+    state: State,
+    x: torch.Tensor,
+    y: torch.Tensor,
+    config: Config,
+    seed: int,
+    *,
+    proximal_mu: float = 0.0,
+) -> Update:
     net = model()
     net.load_state_dict(state)
     optimizer = torch.optim.SGD(net.parameters(), lr=config.learning_rate, momentum=0)
@@ -99,23 +118,29 @@ def train_local_sgd(state, x, y, config, seed, *, proximal_mu=0.0):
 
 
 class FedAvg:
-    def train(self, state, x, y, config, seed):
+    def train(
+        self, state: State, x: torch.Tensor, y: torch.Tensor, config: Config, seed: int
+    ) -> Update:
         return train_local_sgd(state, x, y, config, seed)
 
-    def aggregate(self, state, updates, config):
+    def aggregate(self, state: State, updates: list[Update], config: Config) -> State:
         return average_updates(state, updates)
 
 
 class FedProx:
-    def train(self, state, x, y, config, seed):
+    def train(
+        self, state: State, x: torch.Tensor, y: torch.Tensor, config: Config, seed: int
+    ) -> Update:
         return train_local_sgd(state, x, y, config, seed, proximal_mu=config.mu)
 
-    def aggregate(self, state, updates, config):
+    def aggregate(self, state: State, updates: list[Update], config: Config) -> State:
         return average_updates(state, updates)
 
 
 class FedSGD:
-    def train(self, state, x, y, config, seed):
+    def train(
+        self, state: State, x: torch.Tensor, y: torch.Tensor, config: Config, seed: int
+    ) -> Update:
         net = model()
         net.load_state_dict(state)
         indices = torch.randperm(len(y), generator=torch.Generator().manual_seed(seed))[
@@ -131,7 +156,7 @@ class FedSGD:
             len(indices),
         )
 
-    def aggregate(self, state, updates, config):
+    def aggregate(self, state: State, updates: list[Update], config: Config) -> State:
         gradients = average_updates(state, updates)
         result = {key: state[key] - config.learning_rate * gradients[key] for key in state}
         validate(result, state)
@@ -141,5 +166,5 @@ class FedSGD:
 STRATEGIES: dict[str, Strategy] = {"fedsgd": FedSGD(), "fedavg": FedAvg(), "fedprox": FedProx()}
 
 
-def round_seed(seed, round_id, site_index):
+def round_seed(seed: int, round_id: int, site_index: int) -> int:
     return seed + 1009 * round_id + 97 * site_index

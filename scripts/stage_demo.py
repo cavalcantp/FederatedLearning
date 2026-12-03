@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Copy only the demo's required files to a Docker-shareable directory."""
 
+from __future__ import annotations
+
 import argparse
 import os
-from pathlib import Path
 import shutil
+from pathlib import Path
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", required=True)
     args = parser.parse_args()

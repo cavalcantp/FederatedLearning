@@ -1,6 +1,17 @@
 """Data Vault application service. Receives only this vault's data and commands."""
 
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+from .config import Config
+
+if TYPE_CHECKING:
+    from .data import Split
+
+
 from time import perf_counter
+
 from .config import SITES
 from .evaluation import evaluate
 from .learning import Strategy, model_hash, round_seed
@@ -8,7 +19,9 @@ from .protocol import bind_topic, decode, envelope, pack_tensors, unpack_tensors
 
 
 class DataVault:
-    def __init__(self, site, config, splits, strategy: Strategy):
+    def __init__(
+        self, site: str, config: Config, splits: dict[str, Split], strategy: Strategy
+    ) -> None:
         self.strategy = strategy
         if site not in SITES:
             raise ValueError("unknown site")
@@ -16,7 +29,7 @@ class DataVault:
         self.cache = {}  # bounded to the current/previous round; deterministic recomputation on restart
         self.last_round = 0
 
-    def handle(self, raw, received_topic):
+    def handle(self, raw: bytes, received_topic: str) -> bytes:
         message = decode(raw)
         bind_topic(message, received_topic, "commands")
         if (

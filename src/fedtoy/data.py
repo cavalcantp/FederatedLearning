@@ -1,13 +1,17 @@
 """Offline synthetic generator. Never imported by the network coordinator."""
 
+from __future__ import annotations
+
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
 import numpy as np
 import torch
-from .config import Config, SITES, StrictModel
+from numpy.typing import NDArray
+from pydantic import Field
+
+from .config import SITES, Config, StrictModel
 
 
 class DatasetManifest(StrictModel):
@@ -21,10 +25,10 @@ class DatasetManifest(StrictModel):
 class Split:
     x: torch.Tensor
     y: torch.Tensor
-    ids: np.ndarray
+    ids: NDArray[np.int64]
 
 
-def generate(config: Config):
+def generate(config: Config) -> dict[str, dict[str, Split]]:
     rng = np.random.default_rng(config.seed)
     sites = {}
     next_id = 0
@@ -63,12 +67,12 @@ def generate(config: Config):
     return sites
 
 
-def probability(x):
+def probability(x: NDArray[np.float64]) -> NDArray[np.float64]:
     logits = x @ np.array([1.4, -1.0, 0.7, 0.3, -0.5, 0.6]) + 0.4 * np.sin(x[:, 0])
     return 1 / (1 + np.exp(-logits))
 
 
-def save(sites, root, config):
+def save(sites: dict[str, dict[str, Split]], root: str | Path, config: Config) -> None:
     for site, splits in sites.items():
         directory = Path(root) / site
         directory.mkdir(parents=True, exist_ok=True)
@@ -83,7 +87,7 @@ def save(sites, root, config):
         )
 
 
-def load_site(directory, config=None):
+def load_site(directory: str | Path, config: Config | None = None) -> dict[str, Split]:
     directory = Path(directory)
     if config is not None:
         manifest = DatasetManifest.model_validate_json((directory / "manifest.json").read_bytes())

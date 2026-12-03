@@ -1,9 +1,11 @@
 """Validated, hashable experiment configuration shared by both execution adapters."""
 
+from __future__ import annotations
+
 import hashlib
 import json
 from pathlib import Path
-from typing import Annotated, Literal
+from typing import Annotated, Literal, Self
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -33,18 +35,18 @@ class Config(StrictModel):
     min_clients: int = Field(default=2, ge=1, le=3)
     timeout_seconds: Number = Field(default=15.0, gt=0)
 
-    def to_dict(self):
+    def to_dict(self) -> dict[str, str | int | float]:
         return self.model_dump()
 
-    def with_updates(self, **changes):
+    def with_updates(self, **changes: object) -> Self:
         """Create a validated variant (model_copy(update=...) skips validation)."""
         return type(self).model_validate({**self.model_dump(), **changes})
 
     @property
-    def digest(self):
+    def digest(self) -> str:
         # Keep the original separators: existing datasets and checkpoints bind to this hash.
         return hashlib.sha256(json.dumps(self.to_dict(), sort_keys=True).encode()).hexdigest()
 
     @classmethod
-    def read(cls, path):
+    def read(cls, path: str | Path) -> Self:
         return cls.model_validate_json(Path(path).read_bytes())

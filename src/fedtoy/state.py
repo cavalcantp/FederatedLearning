@@ -1,15 +1,20 @@
 """Transactional coordinator domain backed by typed SQLModel records."""
 
-from enum import StrEnum
-import json
-from pathlib import Path
-import time
+from __future__ import annotations
 
-from sqlalchemy import Column, Enum as SqlEnum, UniqueConstraint, event, func, update
+import json
+import time
+from enum import StrEnum
+from pathlib import Path
+from sqlite3 import Connection
+
+from sqlalchemy import Column, UniqueConstraint, event, func, update
+from sqlalchemy import Enum as SqlEnum
 from sqlalchemy.dialects.sqlite import insert
+from sqlalchemy.pool import ConnectionPoolEntry
 from sqlmodel import Field, Session, SQLModel, create_engine, select
 
-from .config import SITES
+from .config import SITES, Config
 from .learning import Strategy, Update, initial_state, model_hash
 from .protocol import (
     bind_topic,
@@ -77,7 +82,7 @@ class EventRecord(SQLModel, table=True):
 
 
 class RoundStore:
-    def __init__(self, path, config, strategy: Strategy):
+    def __init__(self, path: str | Path, config: Config, strategy: Strategy) -> None:
         self.strategy = strategy
         self.config = config
         path = Path(path)
@@ -85,7 +90,9 @@ class RoundStore:
         self._engine = create_engine(f"sqlite:///{path}")
 
         @event.listens_for(self._engine, "connect")
-        def configure_sqlite(dbapi_connection, _connection_record):
+        def configure_sqlite(
+            dbapi_connection: Connection, _connection_record: ConnectionPoolEntry
+        ) -> None:
             cursor = dbapi_connection.cursor()
             cursor.execute("PRAGMA journal_mode=WAL")
             cursor.execute("PRAGMA synchronous=FULL")
@@ -101,17 +108,17 @@ class RoundStore:
                 session.add(ExperimentRecord(config=encoded))
                 session.commit()
 
-    def event(self, kind):
+    def event(self, kind: str) -> str:
         with Session(self._engine) as session:
             session.add(EventRecord(kind=kind, timestamp=time.time()))
             session.commit()
         return kind
 
-    def latest(self):
+    def latest(self) -> RoundRecord | None:
         with Session(self._engine) as session:
             return session.exec(select(RoundRecord).order_by(RoundRecord.id.desc())).first()
 
-    def start(self, now=None):
+    def start(self, now: float | None = None) -> int:
         now = time.time() if now is None else now
         with Session(self._engine) as session, session.begin():
             previous = session.exec(select(RoundRecord).order_by(RoundRecord.id.desc())).first()
@@ -136,7 +143,7 @@ class RoundStore:
             )
         return round_id
 
-    def dispatch(self):
+    def dispatch(self) -> None:
         row = self.latest()
         with Session(self._engine) as session, session.begin():
             session.exec(
@@ -151,7 +158,7 @@ class RoundStore:
                 .values(phase=RoundPhase.COLLECTING)
             )
 
-    def commands(self):
+    def commands(self) -> dict[str, bytes]:
         row = self.latest()
         kind = "evaluate" if row.phase in {RoundPhase.AGGREGATED, RoundPhase.COMPLETED} else "train"
         state = unpack_tensors(json.loads(row.output if kind == "evaluate" else row.input))
@@ -167,7 +174,7 @@ class RoundStore:
             for site in SITES
         }
 
-    def accept(self, raw, received_topic, now=None):
+    def accept(self, raw: bytes, received_topic: str, now: float | None = None) -> str:
         now = time.time() if now is None else now
         try:
             message = decode(raw)
@@ -219,7 +226,7 @@ class RoundStore:
         except (ValueError, KeyError, TypeError):
             return self.event("invalid")
 
-    def count(self, round_id):
+    def count(self, round_id: int) -> int:
         with Session(self._engine) as session:
             statement = (
                 select(func.count())
@@ -228,7 +235,7 @@ class RoundStore:
             )
             return session.exec(statement).one()
 
-    def aggregate(self, now=None):
+    def aggregate(self, now: float | None = None) -> RoundPhase:
         now = time.time() if now is None else now
         row = self.latest()
         if row.phase != RoundPhase.COLLECTING:
@@ -274,7 +281,7 @@ class RoundStore:
             )
         return RoundPhase.AGGREGATED
 
-    def complete(self):
+    def complete(self) -> None:
         row = self.latest()
         with Session(self._engine) as session, session.begin():
             session.exec(
@@ -283,7 +290,7 @@ class RoundStore:
                 .values(phase=RoundPhase.COMPLETED)
             )
 
-    def accept_evaluation(self, raw, received_topic):
+    def accept_evaluation(self, raw: bytes, received_topic: str) -> str:
         try:
             message = decode(raw)
             bind_topic(message, received_topic, "metrics")
@@ -323,21 +330,21 @@ class RoundStore:
         except (ValueError, TypeError, KeyError):
             return self.event("invalid")
 
-    def validation_summaries(self, round_id):
+    def validation_summaries(self, round_id: int) -> dict[str, dict[str, float | int | None]]:
         with Session(self._engine) as session:
             records = session.exec(
                 select(UpdateRecord).where(UpdateRecord.round_id == round_id)
             ).all()
         return {record.client: decode(record.body)["payload"]["validation"] for record in records}
 
-    def evaluation_summaries(self, round_id):
+    def evaluation_summaries(self, round_id: int) -> dict[str, dict[str, float | int | None]]:
         with Session(self._engine) as session:
             records = session.exec(
                 select(EvaluationRecord).where(EvaluationRecord.round_id == round_id)
             ).all()
         return {record.client: decode(record.body)["payload"] for record in records}
 
-    def evaluation_count(self, round_id):
+    def evaluation_count(self, round_id: int) -> int:
         with Session(self._engine) as session:
             statement = (
                 select(func.count())
@@ -346,7 +353,7 @@ class RoundStore:
             )
             return session.exec(statement).one()
 
-    def round_history(self):
+    def round_history(self) -> list[dict[str, int | float | str]]:
         with Session(self._engine) as session:
             records = session.exec(select(RoundRecord).order_by(RoundRecord.id)).all()
         return [
@@ -359,12 +366,12 @@ class RoundStore:
             for record in records
         ]
 
-    def event_counts(self):
+    def event_counts(self) -> dict[str, int]:
         with Session(self._engine) as session:
             rows = session.exec(
                 select(EventRecord.kind, func.count()).group_by(EventRecord.kind)
             ).all()
         return dict(rows)
 
-    def close(self):
+    def close(self) -> None:
         self._engine.dispose()

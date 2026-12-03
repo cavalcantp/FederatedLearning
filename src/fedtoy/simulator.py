@@ -1,15 +1,27 @@
 """Offline execution adapter, intentionally allowed to access all synthetic sites."""
 
+from __future__ import annotations
+
+from collections.abc import Sequence
 from time import perf_counter
+from typing import Any
+
 import torch
-from .config import SITES
+
+from .config import SITES, Config
 from .data import Split, generate
 from .evaluation import evaluate, summarize
-from .learning import Strategy, train_local_sgd, initial_state, round_seed, model_hash
+from .learning import State, Strategy, initial_state, model_hash, round_seed, train_local_sgd
 from .protocol import envelope, pack_tensors
 
 
-def simulate(config, sites=None, participants=SITES, *, strategy: Strategy):
+def simulate(
+    config: Config,
+    sites: dict[str, dict[str, Split]] | None = None,
+    participants: Sequence[str] = SITES,
+    *,
+    strategy: Strategy,
+) -> tuple[State, dict[str, Any]]:
     torch.set_num_threads(1)
     torch.use_deterministic_algorithms(True)
     sites = sites or generate(config)
@@ -76,7 +88,9 @@ def simulate(config, sites=None, participants=SITES, *, strategy: Strategy):
     }
 
 
-def baseline(config, sites, centralized=False):
+def baseline(
+    config: Config, sites: dict[str, dict[str, Split]], centralized: bool = False
+) -> dict[str, Any]:
     import numpy as np
 
     started = perf_counter()

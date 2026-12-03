@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Run real MQTT application processes against the Compose broker; save fault evidence."""
 
+from __future__ import annotations
+
 import argparse
 import json
-from pathlib import Path
 import sqlite3
 import subprocess
 import sys
 import time
-from fedtoy.config import Config, SITES
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from fedtoy.config import SITES, Config
 from fedtoy.data import generate, save
 from fedtoy.learning import model_hash
 from fedtoy.protocol import unpack_tensors
@@ -16,7 +21,7 @@ from fedtoy.protocol import unpack_tensors
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def wait_until(predicate, seconds=30):
+def wait_until(predicate: Callable[[], object], seconds: float = 30) -> None:
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         if predicate():
@@ -25,7 +30,7 @@ def wait_until(predicate, seconds=30):
     raise TimeoutError("fault scenario condition not reached")
 
 
-def run(scenario, root):
+def run(scenario: str, root: Path) -> dict[str, Any]:
     directory = root / scenario
     directory.mkdir(parents=True, exist_ok=False)
     config = Config(experiment_id=f"fault-{scenario}", rounds=3, timeout_seconds=5)
@@ -34,7 +39,7 @@ def run(scenario, root):
     processes, files = [], []
     prefix = [sys.executable, "-m", "fedtoy.cli"]
 
-    def launch(name, command):
+    def launch(name: str, command: list[str]) -> subprocess.Popen[bytes]:
         log = (directory / f"{name}.log").open("a")
         files.append(log)
         process = subprocess.Popen(prefix + command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
@@ -75,7 +80,7 @@ def run(scenario, root):
         coordinator = launch("coordinator", coordinator_cmd)
         if scenario == "restart":
 
-            def collecting():
+            def collecting() -> bool | None:
                 try:
                     with sqlite3.connect(directory / "coordinator.db") as db:
                         phase = db.execute(
@@ -137,7 +142,7 @@ def run(scenario, root):
             log.close()
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--output", default="reports/faults")
     parser.add_argument("--workdir", default=f"runtime/faults-{int(time.time())}")

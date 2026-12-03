@@ -4,8 +4,8 @@ Three **Data Vaults** (`vault1`, `vault2`, and `vault3`) keep synthetic data loc
 and train a small CPU PyTorch classifier through an mTLS-protected
 Mosquitto broker. FedSGD, FedAvg and FedProx share independently tested learning logic;
 SQLite makes coordinator recovery durable. MLflow records checkpoints and site summaries,
-and Prometheus exposes operational metrics. This is educational software using synthetic
-data, not a reproduction of CERN CAFEIN or a system for clinical use.
+and Prometheus exposes operational metrics. This is an educational federated learning
+project using synthetic data.
 
 ## Acknowledgment
 

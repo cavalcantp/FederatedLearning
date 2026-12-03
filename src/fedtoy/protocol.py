@@ -1,17 +1,39 @@
 """Versioned bounded JSON, canonical tensor representation and topic identity binding."""
 
-import json
-from typing import Annotated, Any, Literal
+from __future__ import annotations
 
-from pydantic import Field, model_validator
+import json
+from typing import Annotated, Any, Literal, Self, TypedDict, cast
+
 import torch
-from .config import ExperimentId, Number, StrictModel
-from .learning import initial_state, validate
+from pydantic import Field, model_validator
+
+from .config import Config, ExperimentId, Number, StrictModel
+from .learning import State, initial_state, validate
 
 MAX_BYTES = 131072
 Hash = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
 Nonnegative = Annotated[Number, Field(ge=0)]
 UnitInterval = Annotated[Number, Field(ge=0, le=1)]
+
+
+class TensorData(TypedDict):
+    dtype: str
+    shape: list[int]
+    values: list[int | float]
+
+
+class MessageData(TypedDict):
+    version: int
+    experiment_id: str
+    round_id: int
+    client_id: str
+    message_id: str
+    config_id: str
+    model_hash: str
+    payload_type: str
+    declared_size: int
+    payload: dict[str, Any]
 
 
 class TensorSpec(StrictModel):
@@ -54,7 +76,7 @@ class Envelope(StrictModel):
     payload: dict[str, Any]
 
     @model_validator(mode="after")
-    def validate_payload(self):
+    def validate_payload(self) -> Self:
         if self.declared_size != len(canonical(self.payload)):
             raise ValueError("incorrect declared size")
         schema = {
@@ -67,11 +89,11 @@ class Envelope(StrictModel):
         return self
 
 
-def canonical(value):
+def canonical(value: object) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
 
 
-def pack_tensors(state):
+def pack_tensors(state: State) -> dict[str, TensorData]:
     validate(state, initial_state())
     return {
         key: {"dtype": "float32", "shape": list(t.shape), "values": t.flatten().tolist()}
@@ -79,7 +101,7 @@ def pack_tensors(state):
     }
 
 
-def unpack_tensors(value):
+def unpack_tensors(value: object) -> State:
     reference = initial_state()
     if not isinstance(value, dict) or value.keys() != reference.keys():
         raise ValueError("invalid tensor names")
@@ -96,7 +118,9 @@ def unpack_tensors(value):
     return result
 
 
-def envelope(config, round_id, site, model_hash, kind, payload):
+def envelope(
+    config: Config, round_id: int, site: str, model_hash: str, kind: str, payload: dict[str, Any]
+) -> bytes:
     message = {
         "version": 1,
         "experiment_id": config.experiment_id,
@@ -115,7 +139,7 @@ def envelope(config, round_id, site, model_hash, kind, payload):
     return encoded
 
 
-def _unique(pairs):
+def _unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result = {}
     for key, value in pairs:
         if key in result:
@@ -124,7 +148,7 @@ def _unique(pairs):
     return result
 
 
-def decode(raw):
+def decode(raw: bytes) -> MessageData:
     if len(raw) > MAX_BYTES:
         raise ValueError("message too large")
     try:
@@ -133,20 +157,20 @@ def decode(raw):
             object_pairs_hook=_unique,
             parse_constant=lambda _: (_ for _ in ()).throw(ValueError("nonfinite JSON")),
         )
-        return Envelope.model_validate(message).model_dump()
+        return cast(MessageData, Envelope.model_validate(message).model_dump())
     except (TypeError, KeyError, UnicodeError, RecursionError, OverflowError) as exc:
         raise ValueError("malformed message") from exc
 
 
-def topic(config, site, channel):
+def topic(config: Config, site: str, channel: str) -> str:
     return f"experiments/{config.experiment_id}/clients/{site}/{channel}"
 
 
-def bind_topic(message, received_topic, channel):
+def bind_topic(message: MessageData, received_topic: str, channel: str) -> None:
     expected = f"experiments/{message['experiment_id']}/clients/{message['client_id']}/{channel}"
     if received_topic != expected:
         raise ValueError("topic identity mismatch")
 
 
-def validate_metrics(metrics):
+def validate_metrics(metrics: object) -> None:
     Metrics.model_validate(metrics)
